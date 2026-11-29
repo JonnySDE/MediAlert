@@ -13,6 +13,7 @@ import com.cursokotlin.medialert.features.auth.domain.entities.Role
 import com.cursokotlin.medialert.features.auth.presentation.screens.LoginRoute
 import com.cursokotlin.medialert.features.notifications.presentation.permissions.RequestNotificationPermission
 import com.cursokotlin.medialert.features.auth.presentation.screens.RegisterRoute
+import com.cursokotlin.medialert.features.permissions.presentation.screens.PermissionsRoute
 
 @Composable
 fun AppNavHost() {
@@ -43,7 +44,15 @@ fun AppNavHost() {
                 },
             )
         }
-        composable<Route.Permissions> { Placeholder("Permisos (commit 3)") }
+        composable<Route.Permissions> {
+            PermissionsRoute(
+                onContinue = {
+                    navController.navigate(Route.PatientHome) {
+                        popUpTo(Route.Permissions) { inclusive = true }
+                    }
+                },
+            )
+        }
         composable<Route.PatientHome> {
             RequestNotificationPermission(
                 reason = "Te avisaremos cuando tu médico te envíe o cancele una receta.",

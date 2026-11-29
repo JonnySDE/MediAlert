@@ -39,7 +39,7 @@ fun LabeledField(
     passwordVisible: Boolean = false,
     onTogglePassword: () -> Unit = {},
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
         OutlinedTextField(
             value = value,

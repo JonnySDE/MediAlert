@@ -6,6 +6,18 @@
     <!-- Android 13+: se pide en tiempo de ejecución para mostrar los avisos -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Alarmas exactas: Android 12+ el usuario debe permitirlas en "Alarmas y recordatorios" -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Permite pedir que la app quede fuera del ahorro de batería -->
+    <uses-permission
+        android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
+        tools:ignore="BatteryLife" />
+
+    <!-- La linterna es opcional: la app también funciona en celulares sin flash -->
+    <uses-feature
+        android:name="android.hardware.camera.flash"
+        android:required="false" />
+
     <application
         android:name=".MedialertApp"
         android:allowBackup="true"
