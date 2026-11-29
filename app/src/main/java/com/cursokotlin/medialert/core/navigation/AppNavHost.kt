@@ -11,6 +11,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.cursokotlin.medialert.features.auth.domain.entities.Role
 import com.cursokotlin.medialert.features.auth.presentation.screens.LoginRoute
+import com.cursokotlin.medialert.features.notifications.presentation.permissions.RequestNotificationPermission
 
 @Composable
 fun AppNavHost() {
@@ -32,8 +33,18 @@ fun AppNavHost() {
         }
         composable<Route.Register> { Placeholder("Registro (commit 2)") }
         composable<Route.Permissions> { Placeholder("Permisos (commit 3)") }
-        composable<Route.PatientHome> { Placeholder("Home paciente") }
-        composable<Route.DoctorHome> { Placeholder("Home médico") }
+        composable<Route.PatientHome> {
+            RequestNotificationPermission(
+                reason = "Te avisaremos cuando tu médico te envíe o cancele una receta.",
+            )
+            Placeholder("Home paciente")
+        }
+        composable<Route.DoctorHome> {
+            RequestNotificationPermission(
+                reason = "Te avisaremos cuando un paciente se vincule contigo o pierda varias tomas seguidas.",
+            )
+            Placeholder("Home médico")
+        }
     }
 }
 
