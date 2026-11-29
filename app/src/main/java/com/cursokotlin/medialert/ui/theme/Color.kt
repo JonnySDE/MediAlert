@@ -2,10 +2,22 @@ package com.cursokotlin.medialert.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+val Navy = Color(0xFF1B2F7E)
+val Blue600 = Color(0xFF2563EB)
+val BlueSoft = Color(0xFFE6EEFF)
+val Surface0 = Color(0xFFF5F7FB)
+val InkDark = Color(0xFF111827)
+val InkMuted = Color(0xFF6B7280)
+val OutlineGray = Color(0xFFE2E8F0)
+val ErrorRed = Color(0xFFDC2626)
+val SuccessGreen = Color(0xFF16A34A)
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+val NavyDark = Color(0xFF14246B)
+val FieldFill = Color(0xFFF3F6FB)
+val SelectedFill = Color(0xFFEAF1FF)
+val BlueTile = Color(0xFFDCE8FF)
+val CyanTile = Color(0xFFD2F4FA)
+val CyanIcon = Color(0xFF0891B2)
+val GreenTile = Color(0xFFDCFCE7)
+val StatusGreen = Color(0xFF22C55E)
+val HandleGray = Color(0xFFD1D5DB)

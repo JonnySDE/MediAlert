@@ -1,0 +1,43 @@
+package com.cursokotlin.medialert.core.navigation
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.cursokotlin.medialert.features.auth.domain.entities.Role
+import com.cursokotlin.medialert.features.auth.presentation.screens.LoginRoute
+
+@Composable
+fun AppNavHost() {
+    val navController = rememberNavController()
+
+    NavHost(navController = navController, startDestination = Route.Login) {
+        composable<Route.Login> {
+            LoginRoute(
+                onNavigateToRegister = { navController.navigate(Route.Register) },
+                onLoggedIn = { role ->
+                    val destination: Route =
+                        if (role == Role.DOCTOR) Route.DoctorHome else Route.PatientHome
+                    // Login sale del back stack: Atrás no regresa al formulario.
+                    navController.navigate(destination) {
+                        popUpTo(Route.Login) { inclusive = true }
+                    }
+                },
+            )
+        }
+        composable<Route.Register> { Placeholder("Registro (commit 2)") }
+        composable<Route.Permissions> { Placeholder("Permisos (commit 3)") }
+        composable<Route.PatientHome> { Placeholder("Home paciente") }
+        composable<Route.DoctorHome> { Placeholder("Home médico") }
+    }
+}
+
+@Composable
+private fun Placeholder(text: String) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(text) }
+}
