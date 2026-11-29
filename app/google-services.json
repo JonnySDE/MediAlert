@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1014372894356",
+    "project_id": "medi-alert-c7526",
+    "storage_bucket": "medi-alert-c7526.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1014372894356:android:20b3431af43544c9309681",
+        "android_client_info": {
+          "package_name": "com.cursokotlin.medialert"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA0GItznOem_MR7wB1ZFBa3JahVMJhfxW8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
