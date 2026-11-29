@@ -26,3 +26,10 @@ data class LoginResponseDto(
     val refreshToken: String,
     val usuario: UserDto,
 )
+
+@Serializable
+data class RegisterRequestDto(
+    val nombre: String,
+    val email: String,
+    val password: String,
+)

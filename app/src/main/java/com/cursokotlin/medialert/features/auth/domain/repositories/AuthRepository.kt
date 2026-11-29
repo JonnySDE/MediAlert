@@ -8,4 +8,5 @@ interface AuthRepository {
 
     suspend fun login(email: String, password: String, role: Role): AppResult<User>
     suspend fun logout()
+    suspend fun register(name: String, email: String, password: String): AppResult<User>
 }

@@ -12,6 +12,7 @@ import androidx.navigation.compose.rememberNavController
 import com.cursokotlin.medialert.features.auth.domain.entities.Role
 import com.cursokotlin.medialert.features.auth.presentation.screens.LoginRoute
 import com.cursokotlin.medialert.features.notifications.presentation.permissions.RequestNotificationPermission
+import com.cursokotlin.medialert.features.auth.presentation.screens.RegisterRoute
 
 @Composable
 fun AppNavHost() {
@@ -31,7 +32,17 @@ fun AppNavHost() {
                 },
             )
         }
-        composable<Route.Register> { Placeholder("Registro (commit 2)") }
+        composable<Route.Register> {
+            RegisterRoute(
+                onBack = { navController.popBackStack() },
+                onNavigateToLogin = { navController.popBackStack() },
+                onRegistered = {
+                    navController.navigate(Route.Permissions) {
+                        popUpTo(Route.Login) { inclusive = true }
+                    }
+                },
+            )
+        }
         composable<Route.Permissions> { Placeholder("Permisos (commit 3)") }
         composable<Route.PatientHome> {
             RequestNotificationPermission(

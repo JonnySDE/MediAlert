@@ -13,4 +13,7 @@ sealed interface AppError {
     data object RoleMismatch : AppError
     data class Server(val message: String?) : AppError
     data object Unknown : AppError
+
+    data object EmailInUse : AppError
+    data class Validation(val fields: Map<String, String>) : AppError
 }
