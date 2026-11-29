@@ -8,11 +8,17 @@ import kotlinx.serialization.json.Json
 import retrofit2.HttpException
 import java.io.IOException
 
+// Todos los errores de la API tienen la forma { "codigo": "...", "mensaje": "...", "detalles": ... }
 @Serializable
-private data class ErrorBody(val message: String? = null)
+private data class ErrorBody(
+    val codigo: String? = null,
+    val mensaje: String? = null,
+)
 
 private val errorJson = Json { ignoreUnknownKeys = true }
 
+private const val CREDENCIALES_INVALIDAS = "CREDENCIALES_INVALIDAS"
+private const val ROL_INCORRECTO = "ROL_INCORRECTO"
 
 suspend fun <T> safeApiCall(block: suspend () -> T): AppResult<T> =
     try {
@@ -22,18 +28,22 @@ suspend fun <T> safeApiCall(block: suspend () -> T): AppResult<T> =
     } catch (e: IOException) {
         AppResult.Failure(AppError.Network)
     } catch (e: HttpException) {
-        AppResult.Failure(
-            when (e.code()) {
-                401 -> AppError.InvalidCredentials
-                403 -> AppError.Forbidden
-                else -> AppError.Server(e.serverMessage())
-            },
-        )
+        AppResult.Failure(e.toAppError())
     } catch (e: Exception) {
         AppResult.Failure(AppError.Unknown)
     }
 
-private fun HttpException.serverMessage(): String? = runCatching {
+private fun HttpException.toAppError(): AppError {
+    val body = errorBody()
+    return when (code()) {
+        // En el login, 401 es contraseña incorrecta; en cualquier otra ruta, la sesión expiró
+        401 -> if (body?.codigo == CREDENCIALES_INVALIDAS) AppError.InvalidCredentials else AppError.SessionExpired
+        403 -> if (body?.codigo == ROL_INCORRECTO) AppError.RoleMismatch else AppError.Forbidden
+        else -> AppError.Server(body?.mensaje)
+    }
+}
+
+private fun HttpException.errorBody(): ErrorBody? = runCatching {
     val body = response()?.errorBody()?.string().orEmpty()
-    errorJson.decodeFromString<ErrorBody>(body).message
+    errorJson.decodeFromString<ErrorBody>(body)
 }.getOrNull()

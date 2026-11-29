@@ -15,7 +15,7 @@ class LoginUseCase @Inject constructor(
         password: String,
         expectedRole: Role,
     ): AppResult<User> {
-        val result = authRepository.login(email.trim(), password)
+        val result = authRepository.login(email.trim(), password, expectedRole)
         if (result is AppResult.Success && result.data.role != expectedRole) {
             authRepository.logout()
             return AppResult.Failure(AppError.RoleMismatch)

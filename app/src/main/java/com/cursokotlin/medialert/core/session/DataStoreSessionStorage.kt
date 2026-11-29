@@ -18,17 +18,23 @@ class DataStoreSessionStorage @Inject constructor(
 ) : SessionStorage {
 
     private val tokenKey = stringPreferencesKey("token")
+    // Sirve para pedir un token nuevo con POST /auth/refresh cuando el actual expire (60 min)
+    private val refreshTokenKey = stringPreferencesKey("refresh_token")
     private val roleKey = stringPreferencesKey("role")
 
-    override suspend fun save(token: String, role: Role) {
+    override suspend fun save(accessToken: String, refreshToken: String, role: Role) {
         context.sessionDataStore.edit {
-            it[tokenKey] = token
+            it[tokenKey] = accessToken
+            it[refreshTokenKey] = refreshToken
             it[roleKey] = role.name
         }
     }
 
     override suspend fun getToken(): String? =
         context.sessionDataStore.data.first()[tokenKey]
+
+    override suspend fun getRefreshToken(): String? =
+        context.sessionDataStore.data.first()[refreshTokenKey]
 
     override suspend fun getRole(): Role? =
         context.sessionDataStore.data.first()[roleKey]

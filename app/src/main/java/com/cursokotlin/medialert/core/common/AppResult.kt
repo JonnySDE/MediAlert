@@ -8,6 +8,7 @@ sealed interface AppResult<out T> {
 sealed interface AppError {
     data object Network : AppError
     data object InvalidCredentials : AppError
+    data object SessionExpired : AppError
     data object Forbidden : AppError
     data object RoleMismatch : AppError
     data class Server(val message: String?) : AppError
