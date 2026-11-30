@@ -55,12 +55,7 @@ fun AppNavHost() {
                 },
             )
         }
-        composable<Route.PatientHome> {
-            RequestNotificationPermission(
-                reason = "Te avisaremos cuando tu médico te envíe o cancele una receta.",
-            )
-            Placeholder("Home paciente")
-        }
+        patientGraph(navController)
         composable<Route.DoctorHome> {
             RequestNotificationPermission(
                 reason = "Te avisaremos cuando un paciente se vincule contigo o pierda varias tomas seguidas.",
