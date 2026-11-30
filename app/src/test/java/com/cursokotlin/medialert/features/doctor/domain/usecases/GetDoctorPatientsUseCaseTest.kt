@@ -8,6 +8,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.cursokotlin.medialert.features.doctor.domain.entities.LinkCode
 
 class GetDoctorPatientsUseCaseTest {
 
@@ -15,6 +16,9 @@ class GetDoctorPatientsUseCaseTest {
         private val result: AppResult<List<LinkedPatient>>,
     ) : DoctorRepository {
         override suspend fun getPatients(): AppResult<List<LinkedPatient>> = result
+
+        override suspend fun generateLinkCode(): AppResult<LinkCode> =
+            AppResult.Failure(AppError.Unknown)
     }
 
     @Test
@@ -64,4 +68,5 @@ class GetDoctorPatientsUseCaseTest {
         unreadAlerts = if (missed > 0) 1 else 0,
         unreadConsultations = 0,
     )
+
 }

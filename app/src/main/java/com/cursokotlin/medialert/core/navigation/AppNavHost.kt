@@ -15,6 +15,7 @@ import com.cursokotlin.medialert.features.auth.presentation.screens.RegisterRout
 import com.cursokotlin.medialert.features.doctor.presentation.screens.DoctorHomeRoute
 import com.cursokotlin.medialert.features.notifications.presentation.permissions.RequestNotificationPermission
 import com.cursokotlin.medialert.features.permissions.presentation.screens.PermissionsRoute
+import com.cursokotlin.medialert.features.doctor.presentation.screens.LinkPatientRoute
 
 @Composable
 fun AppNavHost() {
@@ -75,7 +76,14 @@ fun AppNavHost() {
             )
         }
         composable<Route.LinkPatient> {
-            Placeholder("Vincular paciente")
+            LinkPatientRoute(
+                onBack = { navController.popBackStack() },
+                onSessionExpired = {
+                    navController.navigate(Route.Login) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                },
+            )
         }
     }
 }

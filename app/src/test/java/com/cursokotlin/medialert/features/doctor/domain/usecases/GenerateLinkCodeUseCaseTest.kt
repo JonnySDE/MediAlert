@@ -1,0 +1,45 @@
+package com.cursokotlin.medialert.features.doctor.domain.usescases
+
+import com.cursokotlin.medialert.core.common.AppError
+import com.cursokotlin.medialert.core.common.AppResult
+import com.cursokotlin.medialert.features.doctor.domain.entities.LinkCode
+import com.cursokotlin.medialert.features.doctor.domain.entities.LinkedPatient
+import com.cursokotlin.medialert.features.doctor.domain.repositories.DoctorRepository
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class GenerateLinkCodeUseCaseTest {
+
+    private class FakeDoctorRepository(
+        private val linkCodeResult: AppResult<LinkCode>,
+    ) : DoctorRepository {
+        override suspend fun getPatients(): AppResult<List<LinkedPatient>> =
+            AppResult.Success(emptyList())
+
+        override suspend fun generateLinkCode(): AppResult<LinkCode> = linkCodeResult
+    }
+
+    @Test
+    fun `devuelve codigo de vinculacion generado`() = runBlocking {
+        val expected = LinkCode(
+            code = "MED-8492",
+            expiresAt = "2026-11-30T15:00:00Z",
+            validSeconds = 900,
+        )
+        val useCase = GenerateLinkCodeUseCase(FakeDoctorRepository(AppResult.Success(expected)))
+
+        val result = useCase()
+
+        assertEquals(AppResult.Success(expected), result)
+    }
+
+    @Test
+    fun `propaga error de red al generar codigo`() = runBlocking {
+        val useCase = GenerateLinkCodeUseCase(FakeDoctorRepository(AppResult.Failure(AppError.Network)))
+
+        val result = useCase()
+
+        assertEquals(AppResult.Failure(AppError.Network), result)
+    }
+}

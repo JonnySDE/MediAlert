@@ -2,6 +2,7 @@ package com.cursokotlin.medialert.features.doctor.presentation.screens
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -42,8 +43,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,6 +76,10 @@ import com.cursokotlin.medialert.ui.theme.OutlineGray
 import com.cursokotlin.medialert.ui.theme.StatusGreen
 import com.cursokotlin.medialert.ui.theme.SuccessGreen
 import com.cursokotlin.medialert.ui.theme.Surface0
+
+enum class DoctorTab {
+    PATIENTS, ALERTS, PROFILE
+}
 
 @Composable
 fun DoctorHomeRoute(
@@ -118,16 +125,22 @@ fun DoctorHomeScreen(
         containerColor = Surface0,
         bottomBar = {
             DoctorBottomBar(
+                selectedTab = DoctorTab.PATIENTS,
                 unreadAlerts = uiState.totalUnreadAlerts,
-                onAlertsClick = onNavigateToAlerts,
-                onProfileClick = onNavigateToProfile,
+                onSelectTab = { tab ->
+                    when (tab) {
+                        DoctorTab.PATIENTS -> Unit
+                        DoctorTab.ALERTS -> onNavigateToAlerts()
+                        DoctorTab.PROFILE -> onNavigateToProfile()
+                    }
+                },
             )
         },
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(NavyDark, Navy, Blue600)))
+                .background(Brush.verticalGradient(listOf(NavyDark, Navy)))
                 .padding(bottom = innerPadding.calculateBottomPadding()),
         ) {
             DoctorHomeHeader(
@@ -255,7 +268,7 @@ fun DoctorHomeScreen(
 
                     LinkNewPatientButton(
                         onClick = onNavigateToLinkPatient,
-                        modifier = Modifier.padding(vertical = 12.dp),
+                        modifier = Modifier.padding(top = 12.dp, bottom = 24.dp),
                     )
                 }
             }
@@ -269,73 +282,92 @@ private fun DoctorHomeHeader(
     totalPatients: Int,
     unreadAlerts: Int,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .statusBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 18.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.16f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_user),
-                    contentDescription = "Perfil",
-                    tint = Color.White,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-
-            Surface(
-                shape = CircleShape,
-                color = Color.White.copy(alpha = 0.16f),
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_stethoscope),
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Text(
-                        text = "Panel médico",
-                        color = Color.White,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                    )
-                }
-            }
+    Box(modifier = Modifier.fillMaxWidth()) {
+        // Arcos decorativos iguales a los del Login
+        Canvas(modifier = Modifier.matchParentSize()) {
+            val center = Offset(size.width * 0.85f, size.height * 0.25f)
+            drawCircle(
+                color = Color.White.copy(alpha = 0.05f),
+                radius = size.width * 0.42f,
+                center = center,
+                style = Stroke(width = 1.5.dp.toPx()),
+            )
+            drawCircle(
+                color = Color.White.copy(alpha = 0.04f),
+                radius = size.width * 0.62f,
+                center = center,
+                style = Stroke(width = 1.5.dp.toPx()),
+            )
         }
 
-        Spacer(Modifier.height(16.dp))
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 18.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(42.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color.White.copy(alpha = 0.14f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_user),
+                        contentDescription = "Perfil",
+                        tint = Color.White,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
 
-        Text(
-            text = doctorName,
-            color = Color.White,
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-        )
-        Spacer(Modifier.height(4.dp))
-        val alertLabel = if (unreadAlerts == 1) "1 alerta sin leer" else "$unreadAlerts alertas sin leer"
-        val patientLabel = if (totalPatients == 1) "1 paciente" else "$totalPatients pacientes"
-        Text(
-            text = "$patientLabel · $alertLabel",
-            color = Color.White.copy(alpha = 0.85f),
-            fontSize = 13.sp,
-        )
+                Surface(
+                    shape = CircleShape,
+                    color = Color.White.copy(alpha = 0.14f),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_stethoscope),
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Text(
+                            text = "Panel médico",
+                            color = Color.White,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(16.dp))
+
+            Text(
+                text = doctorName,
+                color = Color.White,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Spacer(Modifier.height(4.dp))
+            val alertLabel = if (unreadAlerts == 1) "1 alerta sin leer" else "$unreadAlerts alertas sin leer"
+            val patientLabel = if (totalPatients == 1) "1 paciente" else "$totalPatients pacientes"
+            Text(
+                text = "$patientLabel · $alertLabel",
+                color = Color.White.copy(alpha = 0.85f),
+                fontSize = 13.sp,
+            )
+        }
     }
 }
 
@@ -614,18 +646,26 @@ private fun LinkNewPatientButton(
 }
 
 @Composable
-private fun DoctorBottomBar(
+fun DoctorBottomBar(
+    selectedTab: DoctorTab,
     unreadAlerts: Int,
-    onAlertsClick: () -> Unit,
-    onProfileClick: () -> Unit,
+    onSelectTab: (DoctorTab) -> Unit,
 ) {
+    val itemColors = NavigationBarItemDefaults.colors(
+        selectedIconColor = Blue600,
+        selectedTextColor = Blue600,
+        indicatorColor = BlueSoft,
+        unselectedIconColor = InkMuted,
+        unselectedTextColor = InkMuted,
+    )
+
     NavigationBar(
         containerColor = Color.White,
         tonalElevation = 4.dp,
     ) {
         NavigationBarItem(
-            selected = true,
-            onClick = {},
+            selected = selectedTab == DoctorTab.PATIENTS,
+            onClick = { onSelectTab(DoctorTab.PATIENTS) },
             icon = {
                 Icon(
                     painter = painterResource(R.drawable.ic_patients),
@@ -634,15 +674,11 @@ private fun DoctorBottomBar(
                 )
             },
             label = { Text("Pacientes", fontSize = 11.sp) },
-            colors = NavigationBarItemDefaults.colors(
-                selectedIconColor = Blue600,
-                selectedTextColor = Blue600,
-                indicatorColor = BlueSoft,
-            ),
+            colors = itemColors,
         )
         NavigationBarItem(
-            selected = false,
-            onClick = onAlertsClick,
+            selected = selectedTab == DoctorTab.ALERTS,
+            onClick = { onSelectTab(DoctorTab.ALERTS) },
             icon = {
                 BadgedBox(
                     badge = {
@@ -661,10 +697,11 @@ private fun DoctorBottomBar(
                 }
             },
             label = { Text("Alertas", fontSize = 11.sp) },
+            colors = itemColors,
         )
         NavigationBarItem(
-            selected = false,
-            onClick = onProfileClick,
+            selected = selectedTab == DoctorTab.PROFILE,
+            onClick = { onSelectTab(DoctorTab.PROFILE) },
             icon = {
                 Icon(
                     painter = painterResource(R.drawable.ic_user),
@@ -673,6 +710,7 @@ private fun DoctorBottomBar(
                 )
             },
             label = { Text("Perfil", fontSize = 11.sp) },
+            colors = itemColors,
         )
     }
 }

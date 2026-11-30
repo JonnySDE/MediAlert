@@ -16,3 +16,10 @@ data class PatientSummaryDto(
     val alertasSinLeer: Int = 0,
     val consultasSinLeer: Int = 0,
 )
+
+@Serializable
+data class LinkCodeDto(
+    val codigo: String,
+    val expiraEn: String,
+    val vigenciaSegundos: Int,
+)
