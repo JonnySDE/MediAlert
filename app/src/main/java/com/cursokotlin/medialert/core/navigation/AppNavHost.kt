@@ -11,8 +11,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.cursokotlin.medialert.features.auth.domain.entities.Role
 import com.cursokotlin.medialert.features.auth.presentation.screens.LoginRoute
-import com.cursokotlin.medialert.features.notifications.presentation.permissions.RequestNotificationPermission
 import com.cursokotlin.medialert.features.auth.presentation.screens.RegisterRoute
+import com.cursokotlin.medialert.features.doctor.presentation.screens.DoctorHomeRoute
+import com.cursokotlin.medialert.features.notifications.presentation.permissions.RequestNotificationPermission
 import com.cursokotlin.medialert.features.permissions.presentation.screens.PermissionsRoute
 
 @Composable
@@ -63,7 +64,18 @@ fun AppNavHost() {
             RequestNotificationPermission(
                 reason = "Te avisaremos cuando un paciente se vincule contigo o pierda varias tomas seguidas.",
             )
-            Placeholder("Home médico")
+            DoctorHomeRoute(
+                onNavigateToLinkPatient = { navController.navigate(Route.LinkPatient) },
+                onPatientClick = { /* Siguiente commit: detalle de paciente */ },
+                onSessionExpired = {
+                    navController.navigate(Route.Login) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                },
+            )
+        }
+        composable<Route.LinkPatient> {
+            Placeholder("Vincular paciente")
         }
     }
 }
