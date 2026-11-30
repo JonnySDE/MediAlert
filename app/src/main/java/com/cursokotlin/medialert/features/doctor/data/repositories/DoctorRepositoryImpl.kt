@@ -8,6 +8,9 @@ import com.cursokotlin.medialert.features.doctor.domain.entities.LinkCode
 import com.cursokotlin.medialert.features.doctor.domain.entities.LinkedPatient
 import com.cursokotlin.medialert.features.doctor.domain.repositories.DoctorRepository
 import javax.inject.Inject
+import com.cursokotlin.medialert.features.doctor.domain.entities.PatientDetail
+import com.cursokotlin.medialert.features.doctor.domain.entities.PrescriptionSummary
+
 
 class DoctorRepositoryImpl @Inject constructor(
     private val api: DoctorApi,
@@ -18,4 +21,10 @@ class DoctorRepositoryImpl @Inject constructor(
 
     override suspend fun generateLinkCode(): AppResult<LinkCode> =
         safeApiCall { api.generateLinkCode().toDomain() }
+
+    override suspend fun getPatientDetail(patientId: String): AppResult<PatientDetail> =
+        safeApiCall { api.getPatientDetail(patientId).toDomain() }
+
+    override suspend fun cancelPrescription(prescriptionId: String): AppResult<PrescriptionSummary> =
+        safeApiCall { api.cancelPrescription(prescriptionId).toDomain() }
 }

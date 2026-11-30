@@ -8,6 +8,8 @@ import com.cursokotlin.medialert.features.doctor.domain.repositories.DoctorRepos
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.cursokotlin.medialert.features.doctor.domain.entities.PatientDetail
+import com.cursokotlin.medialert.features.doctor.domain.entities.PrescriptionSummary
 
 class GenerateLinkCodeUseCaseTest {
 
@@ -18,6 +20,12 @@ class GenerateLinkCodeUseCaseTest {
             AppResult.Success(emptyList())
 
         override suspend fun generateLinkCode(): AppResult<LinkCode> = linkCodeResult
+
+        override suspend fun getPatientDetail(patientId: String): AppResult<PatientDetail> =
+            AppResult.Failure(AppError.Unknown)
+
+        override suspend fun cancelPrescription(prescriptionId: String): AppResult<PrescriptionSummary> =
+            AppResult.Failure(AppError.Unknown)
     }
 
     @Test

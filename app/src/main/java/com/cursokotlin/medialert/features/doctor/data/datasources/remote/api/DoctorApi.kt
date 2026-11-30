@@ -1,9 +1,12 @@
 package com.cursokotlin.medialert.features.doctor.data.datasources.remote.api
 
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.LinkCodeDto
+import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.PacienteDetalleDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.PatientSummaryDto
+import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.RecetaSalidaDto
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.Path
 
 interface DoctorApi {
     @GET("doctor/patients")
@@ -11,4 +14,10 @@ interface DoctorApi {
 
     @POST("doctor/link-codes")
     suspend fun generateLinkCode(): LinkCodeDto
+
+    @GET("doctor/patients/{patientId}")
+    suspend fun getPatientDetail(@Path("patientId") patientId: String): PacienteDetalleDto
+
+    @POST("doctor/prescriptions/{prescriptionId}/cancel")
+    suspend fun cancelPrescription(@Path("prescriptionId") prescriptionId: String): RecetaSalidaDto
 }

@@ -23,3 +23,37 @@ data class LinkCodeDto(
     val expiraEn: String,
     val vigenciaSegundos: Int,
 )
+
+@Serializable
+data class ConteoTomasDto(
+    val total: Int = 0,
+    val tomadas: Int = 0,
+    val omitidas: Int = 0,
+    val perdidas: Int = 0,
+    val pendientes: Int = 0,
+    val canceladas: Int = 0,
+)
+
+@Serializable
+data class RecetaSalidaDto(
+    val id: String,
+    val medicamento: String,
+    val dosis: String,
+    val intervaloHoras: Int,
+    val duracionDias: Int,
+    val indicaciones: String? = null,
+    val estado: String,
+    val conteo: ConteoTomasDto = ConteoTomasDto(),
+    val cumplimiento: Int? = null,
+)
+
+@Serializable
+data class PacienteDetalleDto(
+    val id: String,
+    val nombre: String,
+    val correo: String,
+    val vinculadoEn: String = "",
+    val cumplimiento: Int? = null,
+    val conteo: ConteoTomasDto = ConteoTomasDto(),
+    val recetas: List<RecetaSalidaDto> = emptyList(),
+)

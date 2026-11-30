@@ -9,6 +9,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import com.cursokotlin.medialert.features.doctor.domain.entities.LinkCode
+import com.cursokotlin.medialert.features.doctor.domain.entities.PatientDetail
+import com.cursokotlin.medialert.features.doctor.domain.entities.PrescriptionSummary
 
 class GetDoctorPatientsUseCaseTest {
 
@@ -18,6 +20,11 @@ class GetDoctorPatientsUseCaseTest {
         override suspend fun getPatients(): AppResult<List<LinkedPatient>> = result
 
         override suspend fun generateLinkCode(): AppResult<LinkCode> =
+            AppResult.Failure(AppError.Unknown)
+        override suspend fun getPatientDetail(patientId: String): AppResult<PatientDetail> =
+            AppResult.Failure(AppError.Unknown)
+
+        override suspend fun cancelPrescription(prescriptionId: String): AppResult<PrescriptionSummary> =
             AppResult.Failure(AppError.Unknown)
     }
 

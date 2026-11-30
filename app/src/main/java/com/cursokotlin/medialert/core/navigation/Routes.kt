@@ -9,4 +9,7 @@ sealed interface Route {
     @Serializable data object PatientHome : Route
     @Serializable data object DoctorHome : Route
     @Serializable data object LinkPatient : Route
+    @Serializable
+    data class PatientDetail(val patientId: String) : Route
+
 }
