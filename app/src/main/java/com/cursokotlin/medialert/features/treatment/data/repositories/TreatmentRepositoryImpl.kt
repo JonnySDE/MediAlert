@@ -1,10 +1,16 @@
 package com.cursokotlin.medialert.features.treatment.data.repositories
 
+import androidx.room.withTransaction
 import com.cursokotlin.medialert.core.common.AppError
 import com.cursokotlin.medialert.core.common.AppResult
+import com.cursokotlin.medialert.core.network.safeApiCall
+import com.cursokotlin.medialert.features.treatment.data.datasources.local.SyncStateLocalDataSource
+import com.cursokotlin.medialert.features.treatment.data.datasources.local.TreatmentDatabase
 import com.cursokotlin.medialert.features.treatment.data.datasources.local.dao.DoseDao
 import com.cursokotlin.medialert.features.treatment.data.datasources.local.dao.PrescriptionDao
 import com.cursokotlin.medialert.features.treatment.data.datasources.local.mapper.toDomain
+import com.cursokotlin.medialert.features.treatment.data.datasources.remote.api.TreatmentApi
+import com.cursokotlin.medialert.features.treatment.data.datasources.remote.mapper.toEntity
 import com.cursokotlin.medialert.features.treatment.domain.entities.Adherence
 import com.cursokotlin.medialert.features.treatment.domain.entities.Dose
 import com.cursokotlin.medialert.features.treatment.domain.entities.DoseAction
@@ -18,8 +24,11 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 class TreatmentRepositoryImpl @Inject constructor(
+    private val database: TreatmentDatabase,
     private val prescriptionDao: PrescriptionDao,
     private val doseDao: DoseDao,
+    private val api: TreatmentApi,
+    private val syncState: SyncStateLocalDataSource,
 ) : TreatmentRepository {
 
     override fun observeDoses(fromMillis: Long, toMillis: Long): Flow<List<Dose>> =
@@ -40,8 +49,17 @@ class TreatmentRepositoryImpl @Inject constructor(
         ),
     )
 
-    // Commit 2: GET /patient/sync y guardar en Room
-    override suspend fun sync(): AppResult<Unit> = notReadyYet()
+    override suspend fun sync(): AppResult<Unit> = safeApiCall {
+        val response = api.sync(since = syncState.lastServerTime())
+        // Todo o nada: si algo falla a la mitad, la base local queda como estaba
+        database.withTransaction {
+            prescriptionDao.upsertAll(response.recetas.map { it.toEntity() })
+            // No se pisan las tomas que el paciente respondió sin internet y aún no se envían
+            val pending = doseDao.pendingSyncIds().toSet()
+            doseDao.upsertAll(response.tomas.filterNot { it.id in pending }.map { it.toEntity() })
+        }
+        syncState.saveLastServerTime(response.horaServidor)
+    }
 
     // Commit 3: POST /patient/prescriptions/{id}/start
     override suspend fun startTreatment(prescriptionId: String, firstDoseAtMillis: Long): AppResult<Unit> =

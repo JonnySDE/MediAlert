@@ -22,6 +22,10 @@ interface DoseDao {
     @Query("SELECT COUNT(*) FROM doses WHERE status = :status")
     suspend fun countByStatus(status: String): Int
 
+    /** Tomas que el paciente respondió sin internet y todavía no llegan a la API. */
+    @Query("SELECT id FROM doses WHERE pendingSync = 1")
+    suspend fun pendingSyncIds(): List<String>
+
     /** Inserta o reemplaza por id, como pide la API al sincronizar. */
     @Upsert
     suspend fun upsertAll(doses: List<DoseEntity>)

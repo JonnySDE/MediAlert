@@ -5,6 +5,7 @@ import androidx.room.Room
 import com.cursokotlin.medialert.features.treatment.data.datasources.local.TreatmentDatabase
 import com.cursokotlin.medialert.features.treatment.data.datasources.local.dao.DoseDao
 import com.cursokotlin.medialert.features.treatment.data.datasources.local.dao.PrescriptionDao
+import com.cursokotlin.medialert.features.treatment.data.datasources.remote.api.TreatmentApi
 import com.cursokotlin.medialert.features.treatment.data.repositories.TreatmentRepositoryImpl
 import com.cursokotlin.medialert.features.treatment.domain.repositories.TreatmentRepository
 import dagger.Binds
@@ -13,6 +14,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import retrofit2.Retrofit
 import javax.inject.Singleton
 
 @Module
@@ -37,4 +39,8 @@ object TreatmentProvidesModule {
 
     @Provides
     fun provideDoseDao(database: TreatmentDatabase): DoseDao = database.doseDao()
+
+    @Provides
+    @Singleton
+    fun provideTreatmentApi(retrofit: Retrofit): TreatmentApi = retrofit.create(TreatmentApi::class.java)
 }
