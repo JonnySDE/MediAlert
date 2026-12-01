@@ -26,6 +26,9 @@ interface DoseDao {
     @Query("SELECT id FROM doses WHERE pendingSync = 1")
     suspend fun pendingSyncIds(): List<String>
 
+    @Query("UPDATE doses SET pendingSync = 0 WHERE id IN (:ids)")
+    suspend fun clearPendingSync(ids: List<String>)
+
     /** Inserta o reemplaza por id, como pide la API al sincronizar. */
     @Upsert
     suspend fun upsertAll(doses: List<DoseEntity>)

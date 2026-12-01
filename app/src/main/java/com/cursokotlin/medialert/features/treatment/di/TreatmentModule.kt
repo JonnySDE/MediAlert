@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.cursokotlin.medialert.features.treatment.data.datasources.local.TreatmentDatabase
 import com.cursokotlin.medialert.features.treatment.data.datasources.local.dao.DoseDao
+import com.cursokotlin.medialert.features.treatment.data.datasources.local.dao.PendingDoseEventDao
 import com.cursokotlin.medialert.features.treatment.data.datasources.local.dao.PrescriptionDao
 import com.cursokotlin.medialert.features.treatment.data.datasources.remote.api.TreatmentApi
 import com.cursokotlin.medialert.features.treatment.data.repositories.TreatmentRepositoryImpl
@@ -32,10 +33,16 @@ object TreatmentProvidesModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): TreatmentDatabase =
-        Room.databaseBuilder(context, TreatmentDatabase::class.java, TreatmentDatabase.NAME).build()
+        Room.databaseBuilder(context, TreatmentDatabase::class.java, TreatmentDatabase.NAME)
+            // Es una copia de lo que hay en la API: si cambia la estructura se borra y se vuelve a sincronizar
+            .fallbackToDestructiveMigration(dropAllTables = true)
+            .build()
 
     @Provides
     fun providePrescriptionDao(database: TreatmentDatabase): PrescriptionDao = database.prescriptionDao()
+
+    @Provides
+    fun providePendingDoseEventDao(database: TreatmentDatabase): PendingDoseEventDao = database.pendingDoseEventDao()
 
     @Provides
     fun provideDoseDao(database: TreatmentDatabase): DoseDao = database.doseDao()

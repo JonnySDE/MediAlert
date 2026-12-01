@@ -52,6 +52,18 @@
             </intent-filter>
         </service>
 
+        <!-- WorkManager se inicia desde MedialertApp para que Hilt pueda crear los workers -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
+
         <!-- Canal que usa Firebase si llega un aviso con notificación en lugar de solo datos -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"

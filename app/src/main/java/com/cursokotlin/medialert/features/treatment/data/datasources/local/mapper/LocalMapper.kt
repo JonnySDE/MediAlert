@@ -29,6 +29,24 @@ fun PrescriptionWithCounts.toDomain(): Prescription = Prescription(
     cancelledAtMillis = prescription.cancelledAtMillis,
 )
 
+/** Para guardar en Room una toma que el paciente acaba de responder. */
+fun Dose.toEntity(updatedAtMillis: Long): DoseEntity = DoseEntity(
+    id = id,
+    prescriptionId = prescriptionId,
+    medication = medication,
+    dose = dose,
+    instructions = instructions,
+    scheduledAtMillis = scheduledAtMillis,
+    status = status.name,
+    takenAtMillis = takenAtMillis,
+    postponements = postponements,
+    maxPostponements = maxPostponements,
+    postponedUntilMillis = postponedUntilMillis,
+    responseDeadlineMillis = responseDeadlineMillis,
+    pendingSync = pendingSync,
+    updatedAtMillis = updatedAtMillis,
+)
+
 fun DoseEntity.toDomain(): Dose = Dose(
     id = id,
     prescriptionId = prescriptionId,
