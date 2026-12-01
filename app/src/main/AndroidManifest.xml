@@ -7,6 +7,10 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Recordatorio de toma: vibración (permiso normal, no se pide al usuario) -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Recordatorio de cada toma: servicio en primer plano, pantalla completa y alarmas tras reiniciar -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- Alarmas exactas: Android 12+ el usuario debe permitirlas en "Alarmas y recordatorios" -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
@@ -51,6 +55,34 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
+
+        <!-- Recordatorio de cada toma -->
+        <service
+            android:name=".features.reminder.data.service.ReminderService"
+            android:exported="false"
+            android:foregroundServiceType="shortService" />
+
+        <activity
+            android:name=".features.reminder.presentation.ReminderActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/Theme.MediAlert" />
+
+        <receiver
+            android:name=".features.reminder.data.alarm.DoseAlarmReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".features.reminder.data.service.ReminderActionReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".features.reminder.data.alarm.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
 
         <!-- WorkManager se inicia desde MedialertApp para que Hilt pueda crear los workers -->
         <provider

@@ -38,6 +38,8 @@ private class FakeTreatmentRepository : TreatmentRepository {
     var answered: Pair<String, DoseAction>? = null
 
     override fun observeDoses(fromMillis: Long, toMillis: Long): Flow<List<Dose>> = doses
+    override fun observeDose(id: String): Flow<Dose?> = flowOf(doses.value.firstOrNull { it.id == id })
+    override fun observeDosesForReminders(fromMillis: Long, toMillis: Long): Flow<List<Dose>> = doses
     override fun observePrescriptions(filter: PrescriptionFilter): Flow<List<Prescription>> = flowOf(emptyList())
     override fun observePrescription(id: String): Flow<Prescription?> = flowOf(null)
     override suspend fun sync(): AppResult<Unit> = syncResult

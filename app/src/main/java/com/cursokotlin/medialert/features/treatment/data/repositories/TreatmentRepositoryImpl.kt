@@ -48,6 +48,11 @@ class TreatmentRepositoryImpl @Inject constructor(
     override fun observeDoses(fromMillis: Long, toMillis: Long): Flow<List<Dose>> =
         doseDao.observeBetween(fromMillis, toMillis).map { doses -> doses.map { it.toDomain() } }
 
+    override fun observeDose(id: String): Flow<Dose?> = doseDao.observeById(id).map { it?.toDomain() }
+
+    override fun observeDosesForReminders(fromMillis: Long, toMillis: Long): Flow<List<Dose>> =
+        doseDao.observeAllBetween(fromMillis, toMillis).map { doses -> doses.map { it.toDomain() } }
+
     override fun observePrescriptions(filter: PrescriptionFilter): Flow<List<Prescription>> =
         prescriptionDao.observeByStatus(filter.statuses()).map { list -> list.map { it.toDomain() } }
 

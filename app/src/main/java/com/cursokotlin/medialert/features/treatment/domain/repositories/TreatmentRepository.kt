@@ -14,6 +14,10 @@ import kotlinx.coroutines.flow.Flow
  */
 interface TreatmentRepository {
     fun observeDoses(fromMillis: Long, toMillis: Long): Flow<List<Dose>>
+    fun observeDose(id: String): Flow<Dose?>
+
+    /** Tomas del rango en cualquier estado; las usan las alarmas para saber cuáles quitar. */
+    fun observeDosesForReminders(fromMillis: Long, toMillis: Long): Flow<List<Dose>>
     fun observePrescriptions(filter: PrescriptionFilter): Flow<List<Prescription>>
     fun observePrescription(id: String): Flow<Prescription?>
     suspend fun sync(): AppResult<Unit>

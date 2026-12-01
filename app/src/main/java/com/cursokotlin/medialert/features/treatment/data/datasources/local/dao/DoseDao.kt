@@ -19,6 +19,13 @@ interface DoseDao {
     @Query("SELECT * FROM doses WHERE id = :id")
     suspend fun getById(id: String): DoseEntity?
 
+    @Query("SELECT * FROM doses WHERE id = :id")
+    fun observeById(id: String): Flow<DoseEntity?>
+
+    /** Todas las tomas del rango, incluidas las canceladas, para poner o quitar sus alarmas. */
+    @Query("SELECT * FROM doses WHERE scheduledAtMillis >= :fromMillis AND scheduledAtMillis < :toMillis")
+    fun observeAllBetween(fromMillis: Long, toMillis: Long): Flow<List<DoseEntity>>
+
     @Query("SELECT COUNT(*) FROM doses WHERE status = :status")
     suspend fun countByStatus(status: String): Int
 
