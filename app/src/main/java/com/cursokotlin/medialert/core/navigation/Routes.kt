@@ -14,4 +14,7 @@ sealed interface Route {
 
     @Serializable
     data class PrescriptionDetail(val prescriptionId: String) : Route
+
+    @Serializable
+    data class CreatePrescription(val patientId: String, val patientName: String) : Route
 }

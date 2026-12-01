@@ -11,6 +11,7 @@ import org.junit.Test
 import com.cursokotlin.medialert.features.doctor.domain.entities.PatientDetail
 import com.cursokotlin.medialert.features.doctor.domain.entities.PrescriptionSummary
 import com.cursokotlin.medialert.features.doctor.domain.entities.PrescriptionDetail
+import com.cursokotlin.medialert.features.doctor.domain.entities.NewPrescription
 
 class GenerateLinkCodeUseCaseTest {
 
@@ -29,6 +30,16 @@ class GenerateLinkCodeUseCaseTest {
             AppResult.Failure(AppError.Unknown)
         override suspend fun getPrescriptionDetail(prescriptionId: String): AppResult<PrescriptionDetail> =
             AppResult.Failure(AppError.Unknown)
+
+        override suspend fun createPrescription(
+            patientId: String,
+            prescription: NewPrescription,
+        ): AppResult<PrescriptionSummary> = AppResult.Failure(AppError.Unknown)
+
+        override suspend fun verifyDoctorPassword(
+            email: String,
+            password: String,
+        ): AppResult<Unit> = AppResult.Success(Unit)
     }
 
     @Test

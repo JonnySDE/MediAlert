@@ -4,8 +4,11 @@ import com.cursokotlin.medialert.core.common.AppResult
 import com.cursokotlin.medialert.core.network.safeApiCall
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.api.DoctorApi
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.mapper.toDomain
+import com.cursokotlin.medialert.features.doctor.data.datasources.remote.mapper.toDto
+import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.VerifyPasswordRequestDto
 import com.cursokotlin.medialert.features.doctor.domain.entities.LinkCode
 import com.cursokotlin.medialert.features.doctor.domain.entities.LinkedPatient
+import com.cursokotlin.medialert.features.doctor.domain.entities.NewPrescription
 import com.cursokotlin.medialert.features.doctor.domain.repositories.DoctorRepository
 import javax.inject.Inject
 import com.cursokotlin.medialert.features.doctor.domain.entities.PatientDetail
@@ -31,4 +34,18 @@ class DoctorRepositoryImpl @Inject constructor(
 
     override suspend fun getPrescriptionDetail(prescriptionId: String): AppResult<PrescriptionDetail> =
         safeApiCall { api.getPrescriptionDetail(prescriptionId).toDomain() }
+
+    override suspend fun createPrescription(
+        patientId: String,
+        prescription: NewPrescription,
+    ): AppResult<PrescriptionSummary> =
+        safeApiCall { api.createPrescription(patientId, prescription.toDto()).toDomain() }
+
+    override suspend fun verifyDoctorPassword(
+        email: String,
+        password: String,
+    ): AppResult<Unit> = safeApiCall {
+        api.verifyPassword(VerifyPasswordRequestDto(correo = email, contrasena = password))
+        Unit
+    }
 }

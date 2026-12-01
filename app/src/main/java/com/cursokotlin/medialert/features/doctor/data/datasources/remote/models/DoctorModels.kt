@@ -90,3 +90,19 @@ data class RecetaDetalleDto(
     val finalizaEn: String? = null,
     val tomas: List<TomaSalidaDto> = emptyList(),
 )
+
+@Serializable
+data class RecetaEntradaDto(
+    val medicamento: String,
+    val dosis: String,
+    val intervaloHoras: Int,
+    val duracionDias: Int,
+    val indicaciones: String? = null,
+    val metodoFirma: String,
+)
+
+@Serializable
+data class VerifyPasswordRequestDto(
+    val correo: String,
+    val contrasena: String,
+)

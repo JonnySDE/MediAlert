@@ -6,12 +6,14 @@ import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.PatientSummaryDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.RecetaSalidaDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.RecetaDetalleDto
+import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.RecetaEntradaDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.TomaSalidaDto
 import com.cursokotlin.medialert.features.doctor.domain.entities.DoseCount
 import com.cursokotlin.medialert.features.doctor.domain.entities.DoseItem
 import com.cursokotlin.medialert.features.doctor.domain.entities.DoseStatus
 import com.cursokotlin.medialert.features.doctor.domain.entities.LinkCode
 import com.cursokotlin.medialert.features.doctor.domain.entities.LinkedPatient
+import com.cursokotlin.medialert.features.doctor.domain.entities.NewPrescription
 import com.cursokotlin.medialert.features.doctor.domain.entities.PatientDetail
 import com.cursokotlin.medialert.features.doctor.domain.entities.PrescriptionDetail
 import com.cursokotlin.medialert.features.doctor.domain.entities.PrescriptionStatus
@@ -107,4 +109,13 @@ fun RecetaDetalleDto.toDomain(): PrescriptionDetail = PrescriptionDetail(
     adherencePercent = cumplimiento,
     endsAt = finalizaEn,
     doses = tomas.map { it.toDomain() },
+)
+
+fun NewPrescription.toDto(): RecetaEntradaDto = RecetaEntradaDto(
+    medicamento = medication.trim(),
+    dosis = dose.trim(),
+    intervaloHoras = intervalHours,
+    duracionDias = durationDays,
+    indicaciones = instructions?.trim()?.takeIf { it.isNotEmpty() },
+    metodoFirma = signatureMethod.apiValue,
 )

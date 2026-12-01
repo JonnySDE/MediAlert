@@ -4,7 +4,10 @@ import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.PacienteDetalleDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.PatientSummaryDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.RecetaDetalleDto
+import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.RecetaEntradaDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.RecetaSalidaDto
+import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.VerifyPasswordRequestDto
+import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
@@ -24,4 +27,15 @@ interface DoctorApi {
 
     @GET("doctor/prescriptions/{prescriptionId}")
     suspend fun getPrescriptionDetail(@Path("prescriptionId") prescriptionId: String): RecetaDetalleDto
+
+    @POST("doctor/patients/{patientId}/prescriptions")
+    suspend fun createPrescription(
+        @Path("patientId") patientId: String,
+        @Body body: RecetaEntradaDto,
+    ): RecetaSalidaDto
+
+    @POST("auth/login")
+    suspend fun verifyPassword(
+        @Body body: VerifyPasswordRequestDto,
+    ): okhttp3.ResponseBody
 }

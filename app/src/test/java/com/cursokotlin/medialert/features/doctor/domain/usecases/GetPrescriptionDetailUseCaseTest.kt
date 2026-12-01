@@ -14,6 +14,7 @@ import com.cursokotlin.medialert.features.doctor.domain.usescases.GetPrescriptio
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.cursokotlin.medialert.features.doctor.domain.entities.NewPrescription
 
 class GetPrescriptionDetailUseCaseTest {
 
@@ -34,6 +35,15 @@ class GetPrescriptionDetailUseCaseTest {
 
         override suspend fun getPrescriptionDetail(prescriptionId: String): AppResult<PrescriptionDetail> =
             detailResult
+        override suspend fun createPrescription(
+            patientId: String,
+            prescription: NewPrescription,
+        ): AppResult<PrescriptionSummary> = AppResult.Failure(AppError.Unknown)
+
+        override suspend fun verifyDoctorPassword(
+            email: String,
+            password: String,
+        ): AppResult<Unit> = AppResult.Success(Unit)
     }
 
     @Test
