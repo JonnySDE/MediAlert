@@ -10,6 +10,7 @@ import com.cursokotlin.medialert.features.doctor.domain.repositories.DoctorRepos
 import javax.inject.Inject
 import com.cursokotlin.medialert.features.doctor.domain.entities.PatientDetail
 import com.cursokotlin.medialert.features.doctor.domain.entities.PrescriptionSummary
+import com.cursokotlin.medialert.features.doctor.domain.entities.PrescriptionDetail
 
 
 class DoctorRepositoryImpl @Inject constructor(
@@ -27,4 +28,7 @@ class DoctorRepositoryImpl @Inject constructor(
 
     override suspend fun cancelPrescription(prescriptionId: String): AppResult<PrescriptionSummary> =
         safeApiCall { api.cancelPrescription(prescriptionId).toDomain() }
+
+    override suspend fun getPrescriptionDetail(prescriptionId: String): AppResult<PrescriptionDetail> =
+        safeApiCall { api.getPrescriptionDetail(prescriptionId).toDomain() }
 }

@@ -17,6 +17,7 @@ import com.cursokotlin.medialert.features.notifications.presentation.permissions
 import com.cursokotlin.medialert.features.permissions.presentation.screens.PermissionsRoute
 import com.cursokotlin.medialert.features.doctor.presentation.screens.LinkPatientRoute
 import com.cursokotlin.medialert.features.doctor.presentation.screens.PatientDetailRoute
+import com.cursokotlin.medialert.features.doctor.presentation.screens.PrescriptionDetailRoute
 
 @Composable
 fun AppNavHost() {
@@ -86,8 +87,20 @@ fun AppNavHost() {
         composable<Route.PatientDetail> {
             PatientDetailRoute(
                 onBack = { navController.popBackStack() },
-                onViewPrescription = { /* Commit 4: detalle de receta */ },
+                onViewPrescription = { prescriptionId ->
+                    navController.navigate(Route.PrescriptionDetail(prescriptionId))
+                },
                 onCreatePrescription = { _, _ -> /* Commit 5: crear receta */ },
+                onSessionExpired = {
+                    navController.navigate(Route.Login) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                },
+            )
+        }
+        composable<Route.PrescriptionDetail> {
+            PrescriptionDetailRoute(
+                onBack = { navController.popBackStack() },
                 onSessionExpired = {
                     navController.navigate(Route.Login) {
                         popUpTo(0) { inclusive = true }

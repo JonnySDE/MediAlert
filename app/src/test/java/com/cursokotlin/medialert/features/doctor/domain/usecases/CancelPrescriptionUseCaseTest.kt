@@ -12,6 +12,7 @@ import com.cursokotlin.medialert.features.doctor.domain.repositories.DoctorRepos
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.cursokotlin.medialert.features.doctor.domain.entities.PrescriptionDetail
 
 class CancelPrescriptionUseCaseTest {
 
@@ -29,6 +30,8 @@ class CancelPrescriptionUseCaseTest {
 
         override suspend fun cancelPrescription(prescriptionId: String): AppResult<PrescriptionSummary> =
             cancelResult
+        override suspend fun getPrescriptionDetail(prescriptionId: String): AppResult<PrescriptionDetail> =
+            AppResult.Failure(AppError.Unknown)
     }
 
     @Test

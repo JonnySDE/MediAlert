@@ -5,10 +5,15 @@ import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.PacienteDetalleDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.PatientSummaryDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.RecetaSalidaDto
+import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.RecetaDetalleDto
+import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.TomaSalidaDto
 import com.cursokotlin.medialert.features.doctor.domain.entities.DoseCount
+import com.cursokotlin.medialert.features.doctor.domain.entities.DoseItem
+import com.cursokotlin.medialert.features.doctor.domain.entities.DoseStatus
 import com.cursokotlin.medialert.features.doctor.domain.entities.LinkCode
 import com.cursokotlin.medialert.features.doctor.domain.entities.LinkedPatient
 import com.cursokotlin.medialert.features.doctor.domain.entities.PatientDetail
+import com.cursokotlin.medialert.features.doctor.domain.entities.PrescriptionDetail
 import com.cursokotlin.medialert.features.doctor.domain.entities.PrescriptionStatus
 import com.cursokotlin.medialert.features.doctor.domain.entities.PrescriptionSummary
 
@@ -68,4 +73,38 @@ fun PacienteDetalleDto.toDomain(): PatientDetail = PatientDetail(
     adherencePercent = cumplimiento,
     doseCount = conteo.toDomain(),
     prescriptions = recetas.map { it.toDomain() },
+)
+
+fun String.toDoseStatus(): DoseStatus = when (uppercase()) {
+    "PENDIENTE" -> DoseStatus.PENDING
+    "EN_CURSO", "AHORA", "POSPUESTA", "NOTIFICADA" -> DoseStatus.DUE_NOW
+    "TOMADA" -> DoseStatus.TAKEN
+    "PERDIDA" -> DoseStatus.MISSED
+    "OMITIDA" -> DoseStatus.SKIPPED
+    else -> DoseStatus.CANCELLED
+}
+
+fun TomaSalidaDto.toDomain(): DoseItem = DoseItem(
+    id = id,
+    scheduledAt = programadaEn,
+    status = estado.toDoseStatus(),
+    takenAt = tomadaEn,
+    respondedAt = respondidaEn,
+    snoozes = posposiciones,
+    snoozedUntil = pospuestaHasta,
+)
+
+fun RecetaDetalleDto.toDomain(): PrescriptionDetail = PrescriptionDetail(
+    id = id,
+    medication = medicamento,
+    dose = dosis,
+    intervalHours = intervaloHoras,
+    durationDays = duracionDias,
+    instructions = indicaciones,
+    status = estado.toPrescriptionStatus(),
+    patientName = paciente.nombre,
+    doseCount = conteo.toDomain(),
+    adherencePercent = cumplimiento,
+    endsAt = finalizaEn,
+    doses = tomas.map { it.toDomain() },
 )

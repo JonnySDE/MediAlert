@@ -11,6 +11,7 @@ import org.junit.Test
 import com.cursokotlin.medialert.features.doctor.domain.entities.LinkCode
 import com.cursokotlin.medialert.features.doctor.domain.entities.PatientDetail
 import com.cursokotlin.medialert.features.doctor.domain.entities.PrescriptionSummary
+import com.cursokotlin.medialert.features.doctor.domain.entities.PrescriptionDetail
 
 class GetDoctorPatientsUseCaseTest {
 
@@ -25,6 +26,8 @@ class GetDoctorPatientsUseCaseTest {
             AppResult.Failure(AppError.Unknown)
 
         override suspend fun cancelPrescription(prescriptionId: String): AppResult<PrescriptionSummary> =
+            AppResult.Failure(AppError.Unknown)
+        override suspend fun getPrescriptionDetail(prescriptionId: String): AppResult<PrescriptionDetail> =
             AppResult.Failure(AppError.Unknown)
     }
 

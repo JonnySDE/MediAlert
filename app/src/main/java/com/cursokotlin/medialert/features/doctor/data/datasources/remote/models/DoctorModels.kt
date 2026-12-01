@@ -57,3 +57,36 @@ data class PacienteDetalleDto(
     val conteo: ConteoTomasDto = ConteoTomasDto(),
     val recetas: List<RecetaSalidaDto> = emptyList(),
 )
+
+@Serializable
+data class PersonaResumenDto(
+    val id: String = "",
+    val nombre: String = "",
+)
+
+@Serializable
+data class TomaSalidaDto(
+    val id: String,
+    val programadaEn: String,
+    val estado: String,
+    val tomadaEn: String? = null,
+    val respondidaEn: String? = null,
+    val posposiciones: Int = 0,
+    val pospuestaHasta: String? = null,
+)
+
+@Serializable
+data class RecetaDetalleDto(
+    val id: String,
+    val medicamento: String,
+    val dosis: String,
+    val intervaloHoras: Int,
+    val duracionDias: Int,
+    val indicaciones: String? = null,
+    val estado: String,
+    val paciente: PersonaResumenDto = PersonaResumenDto(),
+    val conteo: ConteoTomasDto = ConteoTomasDto(),
+    val cumplimiento: Int? = null,
+    val finalizaEn: String? = null,
+    val tomas: List<TomaSalidaDto> = emptyList(),
+)
