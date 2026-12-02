@@ -18,6 +18,9 @@ fun Context.findActivity(): Activity? {
     return null
 }
 
+/** Ficha de la app en Ajustes, para activar permisos que Android ya no deja pedir. */
+fun Context.openAppSettings() = launchSettings(appDetailsIntent())
+
 fun Context.openNotificationSettings() = launchSettings(
     Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
         .putExtra(Settings.EXTRA_APP_PACKAGE, packageName),

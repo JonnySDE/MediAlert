@@ -19,6 +19,16 @@
         android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
         tools:ignore="BatteryLife" />
 
+    <!-- Escanear el QR del médico. La cámara es opcional: también se puede escribir el código -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
+    <uses-feature
+        android:name="android.hardware.camera.autofocus"
+        android:required="false" />
+
     <!-- La linterna es opcional: la app también funciona en celulares sin flash -->
     <uses-feature
         android:name="android.hardware.camera.flash"

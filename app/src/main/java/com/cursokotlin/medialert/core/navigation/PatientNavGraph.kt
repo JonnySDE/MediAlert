@@ -3,6 +3,10 @@ package com.cursokotlin.medialert.core.navigation
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
+import com.cursokotlin.medialert.features.mydoctors.presentation.screens.ContactDoctorRoute
+import com.cursokotlin.medialert.features.mydoctors.presentation.screens.LinkDoctorRoute
+import com.cursokotlin.medialert.features.mydoctors.presentation.screens.MyDoctorsRoute
+import com.cursokotlin.medialert.features.mydoctors.presentation.screens.ScanQrRoute
 import com.cursokotlin.medialert.features.notifications.presentation.permissions.RequestNotificationPermission
 import com.cursokotlin.medialert.features.treatment.presentation.components.PatientTab
 import com.cursokotlin.medialert.features.treatment.presentation.screens.PrescriptionsRoute
@@ -14,6 +18,10 @@ import kotlinx.serialization.Serializable
 sealed interface PatientRoute {
     @Serializable data object Prescriptions : PatientRoute
     @Serializable data class StartTreatment(val prescriptionId: String) : PatientRoute
+    @Serializable data object MyDoctors : PatientRoute
+    @Serializable data object LinkDoctor : PatientRoute
+    @Serializable data object ScanQr : PatientRoute
+    @Serializable data class ContactDoctor(val doctorId: String) : PatientRoute
 }
 
 /**
@@ -32,8 +40,12 @@ fun NavGraphBuilder.patientGraph(navController: NavHostController) {
                 popUpTo(Route.PatientHome)
                 launchSingleTop = true
             }
-            // Siguientes commits: Mis médicos e Historial
-            PatientTab.DOCTORS, PatientTab.HISTORY -> Unit
+            PatientTab.DOCTORS -> navController.navigate(PatientRoute.MyDoctors) {
+                popUpTo(Route.PatientHome)
+                launchSingleTop = true
+            }
+            // Siguiente commit: Historial
+            PatientTab.HISTORY -> Unit
         }
     }
 
@@ -57,5 +69,32 @@ fun NavGraphBuilder.patientGraph(navController: NavHostController) {
             onStarted = { navController.popBackStack(Route.PatientHome, inclusive = false) },
             onSessionExpired = goToLogin,
         )
+    }
+    composable<PatientRoute.MyDoctors> {
+        MyDoctorsRoute(
+            onLinkDoctor = { navController.navigate(PatientRoute.LinkDoctor) },
+            onContact = { id -> navController.navigate(PatientRoute.ContactDoctor(id)) },
+            onSessionExpired = goToLogin,
+            onTabClick = onTabClick,
+        )
+    }
+    composable<PatientRoute.LinkDoctor> {
+        LinkDoctorRoute(
+            onBack = { navController.popBackStack() },
+            onOpenCamera = { navController.navigate(PatientRoute.ScanQr) { launchSingleTop = true } },
+            onLinked = { navController.popBackStack(PatientRoute.MyDoctors, inclusive = false) },
+            onSessionExpired = goToLogin,
+        )
+    }
+    composable<PatientRoute.ScanQr> {
+        ScanQrRoute(
+            // Atrás y "Escribir código" regresan a la pantalla donde se escribe
+            onBack = { navController.popBackStack(PatientRoute.LinkDoctor, inclusive = false) },
+            onLinked = { navController.popBackStack(PatientRoute.MyDoctors, inclusive = false) },
+            onSessionExpired = goToLogin,
+        )
+    }
+    composable<PatientRoute.ContactDoctor> {
+        ContactDoctorRoute(onBack = { navController.popBackStack() }, onSessionExpired = goToLogin)
     }
 }
