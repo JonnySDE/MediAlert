@@ -1,5 +1,6 @@
 package com.cursokotlin.medialert.features.doctor.data.datasources.remote.mapper
 
+import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.AlertaSalidaDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.ConteoTomasDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.LinkCodeDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.PacienteDetalleDto
@@ -8,6 +9,7 @@ import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.RecetaDetalleDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.RecetaEntradaDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.TomaSalidaDto
+import com.cursokotlin.medialert.features.doctor.domain.entities.DoctorAlert
 import com.cursokotlin.medialert.features.doctor.domain.entities.DoseCount
 import com.cursokotlin.medialert.features.doctor.domain.entities.DoseItem
 import com.cursokotlin.medialert.features.doctor.domain.entities.DoseStatus
@@ -118,4 +120,16 @@ fun NewPrescription.toDto(): RecetaEntradaDto = RecetaEntradaDto(
     duracionDias = durationDays,
     indicaciones = instructions?.trim()?.takeIf { it.isNotEmpty() },
     metodoFirma = signatureMethod.apiValue,
+)
+
+fun AlertaSalidaDto.toDomain(): DoctorAlert = DoctorAlert(
+    id = id,
+    patientId = paciente?.id?.takeIf { it.isNotBlank() } ?: pacienteId.orEmpty(),
+    patientName = paciente?.nombre?.takeIf { it.isNotBlank() } ?: "Paciente",
+    prescriptionId = receta?.id?.takeIf { it.isNotBlank() } ?: recetaId.orEmpty(),
+    medication = receta?.medicamento?.takeIf { it.isNotBlank() } ?: medicamento.orEmpty(),
+    dose = receta?.dosis?.takeIf { it.isNotBlank() } ?: dosis.orEmpty(),
+    missedCount = perdidas,
+    createdAt = creadaEn,
+    readAt = leidaEn,
 )

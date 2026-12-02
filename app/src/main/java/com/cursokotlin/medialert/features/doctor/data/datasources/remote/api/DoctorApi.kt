@@ -1,5 +1,6 @@
 package com.cursokotlin.medialert.features.doctor.data.datasources.remote.api
 
+import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.AlertaSalidaDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.LinkCodeDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.PacienteDetalleDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.PatientSummaryDto
@@ -38,4 +39,10 @@ interface DoctorApi {
     suspend fun verifyPassword(
         @Body body: VerifyPasswordRequestDto,
     ): okhttp3.ResponseBody
+
+    @GET("doctor/alerts")
+    suspend fun getAlerts(): List<AlertaSalidaDto>
+
+    @POST("doctor/alerts/{alertId}/read")
+    suspend fun markAlertAsRead(@Path("alertId") alertId: String): AlertaSalidaDto
 }

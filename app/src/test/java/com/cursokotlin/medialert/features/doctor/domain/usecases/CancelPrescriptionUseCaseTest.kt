@@ -1,7 +1,8 @@
-package com.cursokotlin.medialert.features.doctor.domain.usescases
+package com.cursokotlin.medialert.features.doctor.domain.usecases
 
 import com.cursokotlin.medialert.core.common.AppError
 import com.cursokotlin.medialert.core.common.AppResult
+import com.cursokotlin.medialert.features.doctor.domain.entities.DoctorAlert
 import com.cursokotlin.medialert.features.doctor.domain.entities.DoseCount
 import com.cursokotlin.medialert.features.doctor.domain.entities.LinkCode
 import com.cursokotlin.medialert.features.doctor.domain.entities.LinkedPatient
@@ -14,6 +15,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import com.cursokotlin.medialert.features.doctor.domain.entities.PrescriptionDetail
 import com.cursokotlin.medialert.features.doctor.domain.entities.NewPrescription
+import com.cursokotlin.medialert.features.doctor.domain.usescases.CancelPrescriptionUseCase
 
 class CancelPrescriptionUseCaseTest {
 
@@ -43,6 +45,12 @@ class CancelPrescriptionUseCaseTest {
             email: String,
             password: String,
         ): AppResult<Unit> = AppResult.Success(Unit)
+
+        override suspend fun getAlerts(): AppResult<List<DoctorAlert>> =
+            AppResult.Success(emptyList())
+
+        override suspend fun markAlertAsRead(alertId: String): AppResult<DoctorAlert> =
+            AppResult.Failure(AppError.Unknown)
     }
 
     @Test

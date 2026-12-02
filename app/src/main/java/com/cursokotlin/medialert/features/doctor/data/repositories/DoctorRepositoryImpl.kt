@@ -6,6 +6,7 @@ import com.cursokotlin.medialert.features.doctor.data.datasources.remote.api.Doc
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.mapper.toDomain
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.mapper.toDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.VerifyPasswordRequestDto
+import com.cursokotlin.medialert.features.doctor.domain.entities.DoctorAlert
 import com.cursokotlin.medialert.features.doctor.domain.entities.LinkCode
 import com.cursokotlin.medialert.features.doctor.domain.entities.LinkedPatient
 import com.cursokotlin.medialert.features.doctor.domain.entities.NewPrescription
@@ -48,4 +49,9 @@ class DoctorRepositoryImpl @Inject constructor(
         api.verifyPassword(VerifyPasswordRequestDto(correo = email, contrasena = password))
         Unit
     }
+    override suspend fun getAlerts(): AppResult<List<DoctorAlert>> =
+        safeApiCall { api.getAlerts().map { it.toDomain() } }
+
+    override suspend fun markAlertAsRead(alertId: String): AppResult<DoctorAlert> =
+        safeApiCall { api.markAlertAsRead(alertId).toDomain() }
 }

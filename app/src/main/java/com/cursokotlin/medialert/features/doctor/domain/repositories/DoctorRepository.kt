@@ -1,6 +1,7 @@
 package com.cursokotlin.medialert.features.doctor.domain.repositories
 
 import com.cursokotlin.medialert.core.common.AppResult
+import com.cursokotlin.medialert.features.doctor.domain.entities.DoctorAlert
 import com.cursokotlin.medialert.features.doctor.domain.entities.LinkCode
 import com.cursokotlin.medialert.features.doctor.domain.entities.LinkedPatient
 import com.cursokotlin.medialert.features.doctor.domain.entities.NewPrescription
@@ -24,4 +25,7 @@ interface DoctorRepository {
         email: String,
         password: String,
     ): AppResult<Unit>
+
+    suspend fun getAlerts(): AppResult<List<DoctorAlert>>
+    suspend fun markAlertAsRead(alertId: String): AppResult<DoctorAlert>
 }

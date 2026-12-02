@@ -19,6 +19,7 @@ import com.cursokotlin.medialert.features.doctor.presentation.screens.LinkPatien
 import com.cursokotlin.medialert.features.doctor.presentation.screens.PatientDetailRoute
 import com.cursokotlin.medialert.features.doctor.presentation.screens.PrescriptionDetailRoute
 import com.cursokotlin.medialert.features.doctor.presentation.screens.CreatePrescriptionRoute
+import com.cursokotlin.medialert.features.doctor.presentation.screens.DoctorAlertsRoute
 
 @Composable
 fun AppNavHost() {
@@ -73,6 +74,11 @@ fun AppNavHost() {
                         popUpTo(0) { inclusive = true }
                     }
                 },
+                onNavigateToAlerts = {
+                    navController.navigate(Route.DoctorAlerts) {
+                        launchSingleTop = true
+                    }
+                },
             )
         }
         composable<Route.LinkPatient> {
@@ -115,6 +121,25 @@ fun AppNavHost() {
             CreatePrescriptionRoute(
                 onBack = { navController.popBackStack() },
                 onPrescriptionCreated = { navController.popBackStack() },
+                onSessionExpired = {
+                    navController.navigate(Route.Login) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                },
+            )
+        }
+        composable<Route.DoctorAlerts> {
+            DoctorAlertsRoute(
+                onNavigatePatients = {
+                    navController.navigate(Route.DoctorHome) {
+                        popUpTo(Route.DoctorHome) { inclusive = false }
+                        launchSingleTop = true
+                    }
+                },
+                onNavigateProfile = { /* Commit 7: perfil médico */ },
+                onOpenPatient = { patientId ->
+                    navController.navigate(Route.PatientDetail(patientId))
+                },
                 onSessionExpired = {
                     navController.navigate(Route.Login) {
                         popUpTo(0) { inclusive = true }

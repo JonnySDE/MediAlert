@@ -106,3 +106,24 @@ data class VerifyPasswordRequestDto(
     val correo: String,
     val contrasena: String,
 )
+
+@Serializable
+data class RecetaResumenAlertaDto(
+    val id: String = "",
+    val medicamento: String = "",
+    val dosis: String = "",
+)
+
+@Serializable
+data class AlertaSalidaDto(
+    val id: String,
+    val pacienteId: String? = null,
+    val paciente: PersonaResumenDto? = null,
+    val recetaId: String? = null,
+    val receta: RecetaResumenAlertaDto? = null,
+    val medicamento: String? = null,
+    val dosis: String? = null,
+    val perdidas: Int = 0,
+    val creadaEn: String = "",
+    val leidaEn: String? = null,
+)

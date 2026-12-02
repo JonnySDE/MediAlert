@@ -12,6 +12,8 @@ import com.cursokotlin.medialert.features.doctor.domain.entities.PatientDetail
 import com.cursokotlin.medialert.features.doctor.domain.entities.PrescriptionSummary
 import com.cursokotlin.medialert.features.doctor.domain.entities.PrescriptionDetail
 import com.cursokotlin.medialert.features.doctor.domain.entities.NewPrescription
+import com.cursokotlin.medialert.features.doctor.domain.entities.DoctorAlert
+import com.cursokotlin.medialert.features.doctor.domain.usescases.CreatePrescriptionUseCase
 
 class GenerateLinkCodeUseCaseTest {
 
@@ -40,6 +42,11 @@ class GenerateLinkCodeUseCaseTest {
             email: String,
             password: String,
         ): AppResult<Unit> = AppResult.Success(Unit)
+        override suspend fun getAlerts(): AppResult<List<DoctorAlert>> =
+            AppResult.Success(emptyList())
+
+        override suspend fun markAlertAsRead(alertId: String): AppResult<DoctorAlert> =
+            AppResult.Failure(AppError.Unknown)
     }
 
     @Test
