@@ -51,8 +51,6 @@ class GetDoctorPatientsUseCaseTest {
         override suspend fun getProfile(): AppResult<DoctorProfile> =
             AppResult.Failure(AppError.Unknown)
 
-        override suspend fun logout(): AppResult<Unit> =
-            AppResult.Success(Unit)
         override suspend fun updatePreferences(
             notifyAlerts: Boolean?,
             notifyNewPatients: Boolean?,

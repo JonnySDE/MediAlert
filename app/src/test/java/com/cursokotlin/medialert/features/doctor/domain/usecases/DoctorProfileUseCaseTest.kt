@@ -2,6 +2,12 @@ package com.cursokotlin.medialert.features.doctor.domain.usescases
 
 import com.cursokotlin.medialert.core.common.AppError
 import com.cursokotlin.medialert.core.common.AppResult
+import com.cursokotlin.medialert.core.session.SessionCleaner
+import com.cursokotlin.medialert.features.auth.domain.entities.Role
+import com.cursokotlin.medialert.features.auth.domain.entities.User
+import com.cursokotlin.medialert.features.auth.domain.repositories.AuthRepository
+import com.cursokotlin.medialert.features.auth.domain.repositories.SessionUser
+import com.cursokotlin.medialert.features.auth.domain.usecases.LogoutUseCase
 import com.cursokotlin.medialert.features.doctor.domain.entities.DoctorAlert
 import com.cursokotlin.medialert.features.doctor.domain.entities.DoctorProfile
 import com.cursokotlin.medialert.features.doctor.domain.entities.LinkCode
@@ -13,6 +19,7 @@ import com.cursokotlin.medialert.features.doctor.domain.entities.PrescriptionSum
 import com.cursokotlin.medialert.features.doctor.domain.repositories.DoctorRepository
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DoctorProfileUseCaseTest {
@@ -20,7 +27,6 @@ class DoctorProfileUseCaseTest {
     private class FakeDoctorRepository(
         private val profileResult: AppResult<DoctorProfile> = AppResult.Failure(AppError.Unknown),
         private val updatePreferencesResult: AppResult<DoctorProfile> = AppResult.Failure(AppError.Unknown),
-        private val logoutResult: AppResult<Unit> = AppResult.Success(Unit),
     ) : DoctorRepository {
         override suspend fun getPatients(): AppResult<List<LinkedPatient>> = AppResult.Success(emptyList())
         override suspend fun generateLinkCode(): AppResult<LinkCode> = AppResult.Failure(AppError.Unknown)
@@ -33,7 +39,6 @@ class DoctorProfileUseCaseTest {
         override suspend fun markAlertAsRead(alertId: String): AppResult<DoctorAlert> = AppResult.Failure(AppError.Unknown)
         override suspend fun getProfile(): AppResult<DoctorProfile> = profileResult
         override suspend fun updatePreferences(notifyAlerts: Boolean?, notifyNewPatients: Boolean?): AppResult<DoctorProfile> = updatePreferencesResult
-        override suspend fun logout(): AppResult<Unit> = logoutResult
     }
 
     @Test
@@ -71,12 +76,29 @@ class DoctorProfileUseCaseTest {
         assertEquals(AppResult.Success(updated), result)
     }
 
+    /** Registra si se cerró la sesión; lo demás no se usa aquí. */
+    private class FakeAuthRepository : AuthRepository {
+        var loggedOut = false
+        override suspend fun login(email: String, password: String, role: Role): AppResult<User> = AppResult.Failure(AppError.Unknown)
+        override suspend fun logout() { loggedOut = true }
+        override suspend fun currentUser(): SessionUser? = null
+        override suspend fun register(name: String, email: String, password: String): AppResult<User> = AppResult.Failure(AppError.Unknown)
+    }
+
     @Test
-    fun `cierra sesion del medico sin errores`() = runBlocking {
-        val useCase = LogoutDoctorUseCase(FakeDoctorRepository(logoutResult = AppResult.Success(Unit)))
+    fun `cerrar sesion del medico limpia el celular y borra la sesion guardada`() = runBlocking {
+        val auth = FakeAuthRepository()
+        var cleaned = false
+        val cleaner = object : SessionCleaner {
+            override val order = 0
+            override suspend fun clear() { cleaned = true }
+        }
+        val useCase = LogoutDoctorUseCase(LogoutUseCase(auth, setOf(cleaner)))
 
         val result = useCase()
 
         assertEquals(AppResult.Success(Unit), result)
+        assertTrue(cleaned)
+        assertTrue(auth.loggedOut)
     }
 }

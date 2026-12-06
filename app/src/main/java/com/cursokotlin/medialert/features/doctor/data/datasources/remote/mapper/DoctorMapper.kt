@@ -74,10 +74,18 @@ fun RecetaSalidaDto.toDomain(): PrescriptionSummary = PrescriptionSummary(
 fun PacienteDetalleDto.toDomain(): PatientDetail = PatientDetail(
     id = id,
     name = nombre,
-    email = correo,
+    email = email,
     linkedAt = vinculadoEn,
-    adherencePercent = cumplimiento,
-    doseCount = conteo.toDomain(),
+    adherencePercent = cumplimiento.porcentaje,
+    // La API da el cumplimiento de todas sus recetas; pendientes y canceladas no cuentan aquí
+    doseCount = DoseCount(
+        total = cumplimiento.resueltas,
+        taken = cumplimiento.tomadas,
+        skipped = cumplimiento.omitidas,
+        missed = cumplimiento.perdidas,
+        pending = 0,
+        cancelled = 0,
+    ),
     prescriptions = recetas.map { it.toDomain() },
 )
 

@@ -30,7 +30,6 @@ interface DoctorRepository {
     suspend fun getAlerts(): AppResult<List<DoctorAlert>>
     suspend fun markAlertAsRead(alertId: String): AppResult<DoctorAlert>
     suspend fun getProfile(): AppResult<DoctorProfile>
-    suspend fun logout(): AppResult<Unit>
 
     suspend fun updatePreferences(
         notifyAlerts: Boolean? = null,

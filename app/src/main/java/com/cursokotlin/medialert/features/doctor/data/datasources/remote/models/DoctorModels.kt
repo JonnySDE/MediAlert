@@ -47,14 +47,23 @@ data class RecetaSalidaDto(
     val cumplimiento: Int? = null,
 )
 
+/** Cumplimiento del paciente con todas las recetas de este médico, como lo manda la API. */
+@Serializable
+data class CumplimientoDto(
+    val porcentaje: Int? = null,
+    val tomadas: Int = 0,
+    val omitidas: Int = 0,
+    val perdidas: Int = 0,
+    val resueltas: Int = 0,
+)
+
 @Serializable
 data class PacienteDetalleDto(
     val id: String,
     val nombre: String,
-    val correo: String,
+    val email: String,
     val vinculadoEn: String = "",
-    val cumplimiento: Int? = null,
-    val conteo: ConteoTomasDto = ConteoTomasDto(),
+    val cumplimiento: CumplimientoDto = CumplimientoDto(),
     val recetas: List<RecetaSalidaDto> = emptyList(),
 )
 
@@ -103,8 +112,8 @@ data class RecetaEntradaDto(
 
 @Serializable
 data class VerifyPasswordRequestDto(
-    val correo: String,
-    val contrasena: String,
+    val email: String,
+    val password: String,
 )
 
 @Serializable
@@ -149,10 +158,4 @@ data class DoctorProfileDto(
 data class PreferenciasEntradaDto(
     val avisarAlertas: Boolean? = null,
     val avisarVinculos: Boolean? = null,
-)
-
-@Serializable
-data class LogoutEntradaDto(
-    val refreshToken: String? = null,
-    val installationId: String? = null,
 )

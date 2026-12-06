@@ -3,7 +3,6 @@ package com.cursokotlin.medialert.features.doctor.data.datasources.remote.api
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.AlertaSalidaDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.DoctorProfileDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.LinkCodeDto
-import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.LogoutEntradaDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.PacienteDetalleDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.PatientSummaryDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.PreferenciasEntradaDto
@@ -11,7 +10,6 @@ import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.RecetaEntradaDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.RecetaSalidaDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.VerifyPasswordRequestDto
-import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.PATCH
@@ -56,7 +54,4 @@ interface DoctorApi {
 
     @PATCH("users/me/preferences")
     suspend fun updatePreferences(@Body body: PreferenciasEntradaDto): DoctorProfileDto
-
-    @POST("auth/logout")
-    suspend fun logout(@Body body: LogoutEntradaDto = LogoutEntradaDto()): Response<Unit>
 }
