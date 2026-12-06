@@ -127,3 +127,32 @@ data class AlertaSalidaDto(
     val creadaEn: String = "",
     val leidaEn: String? = null,
 )
+
+@Serializable
+data class PreferenciasDto(
+    val avisarAlertas: Boolean = true,
+    val avisarVinculos: Boolean = true,
+    val avisarConsultas: Boolean = true,
+    val vibracion: Boolean = true,
+    val linterna: Boolean = true,
+)
+
+@Serializable
+data class DoctorProfileDto(
+    val id: String = "",
+    val nombre: String = "",
+    val email: String = "",
+    val preferencias: PreferenciasDto = PreferenciasDto(),
+)
+
+@Serializable
+data class PreferenciasEntradaDto(
+    val avisarAlertas: Boolean? = null,
+    val avisarVinculos: Boolean? = null,
+)
+
+@Serializable
+data class LogoutEntradaDto(
+    val refreshToken: String? = null,
+    val installationId: String? = null,
+)

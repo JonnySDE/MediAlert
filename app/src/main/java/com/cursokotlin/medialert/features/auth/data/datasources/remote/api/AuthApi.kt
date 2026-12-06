@@ -4,6 +4,7 @@ import com.cursokotlin.medialert.features.auth.data.datasources.remote.models.Lo
 import com.cursokotlin.medialert.features.auth.data.datasources.remote.models.LoginResponseDto
 import com.cursokotlin.medialert.features.auth.data.datasources.remote.models.RegisterRequestDto
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.POST
 
 interface AuthApi {

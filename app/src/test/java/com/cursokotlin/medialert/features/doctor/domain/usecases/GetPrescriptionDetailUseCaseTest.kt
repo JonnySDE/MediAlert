@@ -16,6 +16,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import com.cursokotlin.medialert.features.doctor.domain.entities.NewPrescription
 import com.cursokotlin.medialert.features.doctor.domain.entities.DoctorAlert
+import com.cursokotlin.medialert.features.doctor.domain.entities.DoctorProfile
 import com.cursokotlin.medialert.features.doctor.domain.usescases.CreatePrescriptionUseCase
 
 class GetPrescriptionDetailUseCaseTest {
@@ -51,6 +52,16 @@ class GetPrescriptionDetailUseCaseTest {
 
         override suspend fun markAlertAsRead(alertId: String): AppResult<DoctorAlert> =
             AppResult.Failure(AppError.Unknown)
+
+        override suspend fun getProfile(): AppResult<DoctorProfile> =
+            AppResult.Failure(AppError.Unknown)
+
+        override suspend fun logout(): AppResult<Unit> =
+            AppResult.Success(Unit)
+        override suspend fun updatePreferences(
+            notifyAlerts: Boolean?,
+            notifyNewPatients: Boolean?,
+        ): AppResult<DoctorProfile> = AppResult.Failure(AppError.Unknown)
     }
 
     @Test

@@ -20,4 +20,9 @@ sealed interface Route {
     @Serializable
     data object DoctorAlerts : Route
 
+    @Serializable
+    data object DoctorProfile : Route
+
 }
+
+

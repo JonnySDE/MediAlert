@@ -2,6 +2,7 @@ package com.cursokotlin.medialert.features.doctor.data.datasources.remote.mapper
 
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.AlertaSalidaDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.ConteoTomasDto
+import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.DoctorProfileDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.LinkCodeDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.PacienteDetalleDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.PatientSummaryDto
@@ -10,6 +11,7 @@ import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.RecetaEntradaDto
 import com.cursokotlin.medialert.features.doctor.data.datasources.remote.models.TomaSalidaDto
 import com.cursokotlin.medialert.features.doctor.domain.entities.DoctorAlert
+import com.cursokotlin.medialert.features.doctor.domain.entities.DoctorProfile
 import com.cursokotlin.medialert.features.doctor.domain.entities.DoseCount
 import com.cursokotlin.medialert.features.doctor.domain.entities.DoseItem
 import com.cursokotlin.medialert.features.doctor.domain.entities.DoseStatus
@@ -132,4 +134,12 @@ fun AlertaSalidaDto.toDomain(): DoctorAlert = DoctorAlert(
     missedCount = perdidas,
     createdAt = creadaEn,
     readAt = leidaEn,
+)
+
+fun DoctorProfileDto.toDomain(): DoctorProfile = DoctorProfile(
+    id = id,
+    name = nombre.ifBlank { "Médico" },
+    email = email,
+    notifyAlerts = preferencias.avisarAlertas,
+    notifyNewPatients = preferencias.avisarVinculos,
 )

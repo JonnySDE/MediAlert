@@ -3,6 +3,7 @@ package com.cursokotlin.medialert.features.doctor.domain.usecases
 import com.cursokotlin.medialert.core.common.AppError
 import com.cursokotlin.medialert.core.common.AppResult
 import com.cursokotlin.medialert.features.doctor.domain.entities.DoctorAlert
+import com.cursokotlin.medialert.features.doctor.domain.entities.DoctorProfile
 import com.cursokotlin.medialert.features.doctor.domain.entities.LinkCode
 import com.cursokotlin.medialert.features.doctor.domain.entities.LinkedPatient
 import com.cursokotlin.medialert.features.doctor.domain.entities.NewPrescription
@@ -48,6 +49,16 @@ class DoctorAlertsUseCaseTest {
         override suspend fun getAlerts(): AppResult<List<DoctorAlert>> = alertsResult
 
         override suspend fun markAlertAsRead(alertId: String): AppResult<DoctorAlert> = markReadResult
+
+        override suspend fun getProfile(): AppResult<DoctorProfile> =
+            AppResult.Failure(AppError.Unknown)
+
+        override suspend fun logout(): AppResult<Unit> =
+            AppResult.Success(Unit)
+        override suspend fun updatePreferences(
+            notifyAlerts: Boolean?,
+            notifyNewPatients: Boolean?,
+        ): AppResult<DoctorProfile> = AppResult.Failure(AppError.Unknown)
     }
 
     @Test

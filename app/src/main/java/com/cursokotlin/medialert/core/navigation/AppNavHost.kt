@@ -12,14 +12,15 @@ import androidx.navigation.compose.rememberNavController
 import com.cursokotlin.medialert.features.auth.domain.entities.Role
 import com.cursokotlin.medialert.features.auth.presentation.screens.LoginRoute
 import com.cursokotlin.medialert.features.auth.presentation.screens.RegisterRoute
+import com.cursokotlin.medialert.features.doctor.presentation.screens.CreatePrescriptionRoute
+import com.cursokotlin.medialert.features.doctor.presentation.screens.DoctorAlertsRoute
 import com.cursokotlin.medialert.features.doctor.presentation.screens.DoctorHomeRoute
-import com.cursokotlin.medialert.features.notifications.presentation.permissions.RequestNotificationPermission
-import com.cursokotlin.medialert.features.permissions.presentation.screens.PermissionsRoute
+import com.cursokotlin.medialert.features.doctor.presentation.screens.DoctorProfileRoute
 import com.cursokotlin.medialert.features.doctor.presentation.screens.LinkPatientRoute
 import com.cursokotlin.medialert.features.doctor.presentation.screens.PatientDetailRoute
 import com.cursokotlin.medialert.features.doctor.presentation.screens.PrescriptionDetailRoute
-import com.cursokotlin.medialert.features.doctor.presentation.screens.CreatePrescriptionRoute
-import com.cursokotlin.medialert.features.doctor.presentation.screens.DoctorAlertsRoute
+import com.cursokotlin.medialert.features.notifications.presentation.permissions.RequestNotificationPermission
+import com.cursokotlin.medialert.features.permissions.presentation.screens.PermissionsRoute
 
 @Composable
 fun AppNavHost() {
@@ -76,6 +77,11 @@ fun AppNavHost() {
                 },
                 onNavigateToAlerts = {
                     navController.navigate(Route.DoctorAlerts) {
+                        launchSingleTop = true
+                    }
+                },
+                onNavigateToProfile = {
+                    navController.navigate(Route.DoctorProfile) {
                         launchSingleTop = true
                     }
                 },
@@ -136,11 +142,35 @@ fun AppNavHost() {
                         launchSingleTop = true
                     }
                 },
-                onNavigateProfile = { /* Commit 7: perfil médico */ },
+                onNavigateProfile = {
+                    navController.navigate(Route.DoctorProfile) {
+                        launchSingleTop = true
+                    }
+                },
                 onOpenPatient = { patientId ->
                     navController.navigate(Route.PatientDetail(patientId))
                 },
                 onSessionExpired = {
+                    navController.navigate(Route.Login) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                },
+            )
+        }
+        composable<Route.DoctorProfile> {
+            DoctorProfileRoute(
+                onNavigatePatients = {
+                    navController.navigate(Route.DoctorHome) {
+                        popUpTo(Route.DoctorHome) { inclusive = false }
+                        launchSingleTop = true
+                    }
+                },
+                onNavigateAlerts = {
+                    navController.navigate(Route.DoctorAlerts) {
+                        launchSingleTop = true
+                    }
+                },
+                onLoggedOut = {
                     navController.navigate(Route.Login) {
                         popUpTo(0) { inclusive = true }
                     }
