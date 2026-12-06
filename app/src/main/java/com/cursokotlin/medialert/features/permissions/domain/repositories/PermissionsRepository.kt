@@ -12,4 +12,8 @@ interface PermissionsRepository {
 
     /** Guarda en el celular y sincroniza con la cuenta; el resultado es el de la sincronización. */
     suspend fun setFlashlightEnabled(enabled: Boolean): AppResult<Unit>
+
+    /** Vibrar al sonar una toma. Activada por defecto. */
+    suspend fun isVibrationEnabled(): Boolean
+    suspend fun setVibrationEnabled(enabled: Boolean): AppResult<Unit>
 }

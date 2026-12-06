@@ -48,6 +48,10 @@ class DoseEventsScheduler @Inject constructor(
         WorkManager.getInstance(context).enqueueUniqueWork(WORK_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
     }
 
+    fun cancel() {
+        WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
+    }
+
     private companion object {
         const val WORK_NAME = "enviar_respuestas_tomas"
     }

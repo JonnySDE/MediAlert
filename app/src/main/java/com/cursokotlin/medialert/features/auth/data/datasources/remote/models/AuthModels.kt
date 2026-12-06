@@ -27,6 +27,12 @@ data class LoginResponseDto(
     val usuario: UserDto,
 )
 
+/** Revoca el refreshToken en la API. */
+@Serializable
+data class LogoutRequestDto(
+    val refreshToken: String? = null,
+)
+
 @Serializable
 data class RegisterRequestDto(
     val nombre: String,

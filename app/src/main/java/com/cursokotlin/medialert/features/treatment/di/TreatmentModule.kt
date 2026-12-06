@@ -9,7 +9,10 @@ import com.cursokotlin.medialert.features.treatment.data.datasources.local.dao.P
 import com.cursokotlin.medialert.features.treatment.data.datasources.remote.api.TreatmentApi
 import com.cursokotlin.medialert.features.treatment.data.repositories.TreatmentRepositoryImpl
 import com.cursokotlin.medialert.features.treatment.domain.repositories.TreatmentRepository
+import com.cursokotlin.medialert.core.session.SessionCleaner
+import com.cursokotlin.medialert.features.treatment.data.sync.TreatmentSessionCleaner
 import dagger.Binds
+import dagger.multibindings.IntoSet
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -24,6 +27,10 @@ abstract class TreatmentBindsModule {
     @Binds
     @Singleton
     abstract fun bindTreatmentRepository(impl: TreatmentRepositoryImpl): TreatmentRepository
+
+    @Binds
+    @IntoSet
+    abstract fun bindTreatmentCleaner(impl: TreatmentSessionCleaner): SessionCleaner
 }
 
 @Module

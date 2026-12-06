@@ -16,6 +16,7 @@ class PermissionsLocalDataSource @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
     private val flashlightKey = booleanPreferencesKey("flashlight_alert")
+    private val vibrationKey = booleanPreferencesKey("vibration_alert")
     private val notificationRequestedKey = booleanPreferencesKey("notification_permission_requested")
 
     suspend fun isFlashlightEnabled(): Boolean =
@@ -23,6 +24,13 @@ class PermissionsLocalDataSource @Inject constructor(
 
     suspend fun setFlashlightEnabled(enabled: Boolean) {
         context.permissionsDataStore.edit { it[flashlightKey] = enabled }
+    }
+
+    suspend fun isVibrationEnabled(): Boolean =
+        context.permissionsDataStore.data.first()[vibrationKey] ?: true
+
+    suspend fun setVibrationEnabled(enabled: Boolean) {
+        context.permissionsDataStore.edit { it[vibrationKey] = enabled }
     }
 
     suspend fun wasNotificationPermissionRequested(): Boolean =

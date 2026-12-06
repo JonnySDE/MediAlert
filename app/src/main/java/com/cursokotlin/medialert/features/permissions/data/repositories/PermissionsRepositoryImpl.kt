@@ -36,4 +36,11 @@ class PermissionsRepositoryImpl @Inject constructor(
         local.setFlashlightEnabled(enabled)
         return safeApiCall { api.updatePreferences(PreferencesRequestDto(linterna = enabled)) }
     }
+
+    override suspend fun isVibrationEnabled(): Boolean = local.isVibrationEnabled()
+
+    override suspend fun setVibrationEnabled(enabled: Boolean): AppResult<Unit> {
+        local.setVibrationEnabled(enabled)
+        return safeApiCall { api.updatePreferences(PreferencesRequestDto(vibracion = enabled)) }
+    }
 }
