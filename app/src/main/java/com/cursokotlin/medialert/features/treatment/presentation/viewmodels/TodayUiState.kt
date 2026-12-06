@@ -4,6 +4,8 @@ import com.cursokotlin.medialert.features.treatment.presentation.models.DoseItem
 import com.cursokotlin.medialert.features.treatment.presentation.models.NextDoseUi
 
 data class TodayUiState(
+    /** Primer nombre para el saludo "Hola, Ana". Vacío si no se guardó. */
+    val userName: String = "",
     val dateLabel: String = "",
     val doses: List<DoseItemUi> = emptyList(),
     val nextDose: NextDoseUi? = null,

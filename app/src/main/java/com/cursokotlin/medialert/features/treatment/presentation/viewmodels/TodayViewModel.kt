@@ -6,6 +6,7 @@ import com.cursokotlin.medialert.core.common.AppError
 import com.cursokotlin.medialert.core.common.AppResult
 import com.cursokotlin.medialert.core.common.TimeSource
 import com.cursokotlin.medialert.core.common.toMessage
+import com.cursokotlin.medialert.features.auth.domain.usecases.GetSessionUserUseCase
 import com.cursokotlin.medialert.features.treatment.domain.entities.DoseAction
 import com.cursokotlin.medialert.features.treatment.domain.usecases.AnswerDoseUseCase
 import com.cursokotlin.medialert.features.treatment.domain.usecases.ObserveDosesUseCase
@@ -35,6 +36,7 @@ class TodayViewModel @Inject constructor(
     private val syncTreatments: SyncTreatmentsUseCase,
     private val answerDose: AnswerDoseUseCase,
     private val timeSource: TimeSource,
+    private val getSessionUser: GetSessionUserUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TodayUiState())
@@ -43,8 +45,16 @@ class TodayViewModel @Inject constructor(
     private val zone: ZoneId = ZoneId.systemDefault()
 
     init {
+        loadUserName()
         observeToday()
         refresh()
+    }
+
+    private fun loadUserName() {
+        viewModelScope.launch {
+            val firstName = getSessionUser()?.name?.trim()?.substringBefore(' ').orEmpty()
+            _uiState.update { it.copy(userName = firstName) }
+        }
     }
 
     /** Lee las tomas de hoy desde Room y recalcula los textos cada minuto ("en 5 min", "Ahora"…). */

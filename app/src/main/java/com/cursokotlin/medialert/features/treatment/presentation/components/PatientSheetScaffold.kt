@@ -2,7 +2,6 @@ package com.cursokotlin.medialert.features.treatment.presentation.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -49,7 +47,10 @@ import com.cursokotlin.medialert.ui.theme.Navy
 import com.cursokotlin.medialert.ui.theme.NavyDark
 import com.cursokotlin.medialert.ui.theme.Surface0
 
-/** Estructura común de las pantallas del paciente: encabezado azul y hoja blanca con el contenido. */
+/**
+ * Estructura común de las pantallas del paciente: encabezado azul y hoja clara con el contenido.
+ * Las pantallas de las pestañas reciben onProfile (botón de perfil); las demás, onBack.
+ */
 @Composable
 fun PatientSheetScaffold(
     chip: String,
@@ -58,6 +59,7 @@ fun PatientSheetScaffold(
     subtitle: String,
     snackbar: SnackbarHostState,
     onBack: (() -> Unit)? = null,
+    onProfile: (() -> Unit)? = null,
     bottomBar: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -65,36 +67,10 @@ fun PatientSheetScaffold(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(NavyDark, Navy, Blue600)))
+                .background(Brush.verticalGradient(listOf(NavyDark, Navy)))
                 .padding(bottom = padding.calculateBottomPadding()),
         ) {
-            Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 18.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (onBack != null) {
-                        Box(
-                            modifier = Modifier.size(40.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.16f)).clickable(onClick = onBack),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(painterResource(R.drawable.ic_arrow_left), contentDescription = "Regresar", tint = Color.White, modifier = Modifier.size(18.dp))
-                        }
-                        Spacer(Modifier.weight(1f))
-                    }
-                    Surface(shape = CircleShape, color = Color.White.copy(alpha = 0.16f)) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            Icon(painterResource(chipIcon), contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
-                            Text(chip, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                        }
-                    }
-                }
-                Spacer(Modifier.height(16.dp))
-                Text(title, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(4.dp))
-                Text(subtitle, color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp)
-            }
+            PatientHeader(chip, chipIcon, title, subtitle, onBack = onBack, onProfile = onProfile)
             Surface(
                 modifier = Modifier.fillMaxSize(),
                 shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),

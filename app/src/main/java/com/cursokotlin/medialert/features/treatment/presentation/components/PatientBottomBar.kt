@@ -19,7 +19,7 @@ import com.cursokotlin.medialert.ui.theme.BlueSoft
 import com.cursokotlin.medialert.ui.theme.InkMuted
 
 enum class PatientTab(val label: String, @DrawableRes val icon: Int) {
-    TODAY("Hoy", R.drawable.ic_alarm_clock),
+    TODAY("Hoy", R.drawable.ic_home),
     PRESCRIPTIONS("Recetas", R.drawable.ic_prescription),
     DOCTORS("Médicos", R.drawable.ic_stethoscope),
     HISTORY("Historial", R.drawable.ic_history),

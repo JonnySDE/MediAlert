@@ -3,6 +3,11 @@ package com.cursokotlin.medialert.features.treatment.presentation.viewmodels
 import com.cursokotlin.medialert.core.common.AppError
 import com.cursokotlin.medialert.core.common.AppResult
 import com.cursokotlin.medialert.core.common.TimeSource
+import com.cursokotlin.medialert.features.auth.domain.entities.Role
+import com.cursokotlin.medialert.features.auth.domain.entities.User
+import com.cursokotlin.medialert.features.auth.domain.repositories.AuthRepository
+import com.cursokotlin.medialert.features.auth.domain.repositories.SessionUser
+import com.cursokotlin.medialert.features.auth.domain.usecases.GetSessionUserUseCase
 import com.cursokotlin.medialert.features.treatment.domain.entities.Adherence
 import com.cursokotlin.medialert.features.treatment.domain.entities.Dose
 import com.cursokotlin.medialert.features.treatment.domain.entities.DoseAction
@@ -51,6 +56,14 @@ private class FakeTreatmentRepository : TreatmentRepository {
     override suspend fun getAdherence(): AppResult<Adherence> = AppResult.Success(Adherence.of(0, 0, 0))
 }
 
+/** Solo responde quién inició sesión; lo demás no se usa en Hoy. */
+private class FakeAuthRepository(private val user: SessionUser?) : AuthRepository {
+    override suspend fun login(email: String, password: String, role: Role): AppResult<User> = error("no se usa")
+    override suspend fun logout() = Unit
+    override suspend fun currentUser(): SessionUser? = user
+    override suspend fun register(name: String, email: String, password: String): AppResult<User> = error("no se usa")
+}
+
 private fun dose(id: String, scheduledAt: Long, status: DoseStatus) = Dose(
     id = id,
     prescriptionId = "r1",
@@ -84,7 +97,15 @@ class TodayViewModelTest {
         syncTreatments = SyncTreatmentsUseCase(repository),
         answerDose = AnswerDoseUseCase(repository),
         timeSource = TimeSource { NOW },
+        getSessionUser = GetSessionUserUseCase(
+            FakeAuthRepository(SessionUser("Ana López", "ana@correo.com", Role.PATIENT)),
+        ),
     )
+
+    @Test
+    fun `el saludo usa solo el primer nombre guardado en la sesion`() {
+        assertEquals("Ana", viewModel().uiState.value.userName)
+    }
 
     @Test
     fun `con tomas guardadas muestra la proxima toma y el progreso`() {

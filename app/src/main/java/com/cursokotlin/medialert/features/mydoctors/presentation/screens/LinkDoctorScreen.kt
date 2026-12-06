@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.cursokotlin.medialert.features.auth.presentation.components.GradientButton
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -98,7 +99,7 @@ fun LinkDoctorScreen(
                     fontSize = 13.sp, color = InkMuted, textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(14.dp))
-                PrimaryButton("Abrir cámara", enabled = !state.isSubmitting, onClick = onOpenCamera)
+                PrimaryButton("Abrir cámara", enabled = !state.isSubmitting, icon = R.drawable.ic_camera, onClick = onOpenCamera)
             }
             Text("o", fontSize = 14.sp, color = InkMuted, modifier = Modifier.padding(vertical = 12.dp))
             Card {
@@ -143,18 +144,20 @@ private fun Card(content: @Composable () -> Unit) {
 }
 
 @Composable
-internal fun PrimaryButton(text: String, enabled: Boolean = true, loading: Boolean = false, onClick: () -> Unit) {
-    Button(
+internal fun PrimaryButton(
+    text: String,
+    enabled: Boolean = true,
+    loading: Boolean = false,
+    icon: Int = R.drawable.ic_arrow_right,
+    onClick: () -> Unit,
+) {
+    // Mismo botón con degradado que usan las pantallas del médico y el inicio de sesión
+    GradientButton(
+        text = text,
         onClick = onClick,
+        trailingIconRes = icon,
+        modifier = Modifier.fillMaxWidth(),
         enabled = enabled,
-        modifier = Modifier.fillMaxWidth().height(50.dp),
-        shape = RoundedCornerShape(14.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = Blue600),
-    ) {
-        if (loading) {
-            CircularProgressIndicator(color = Blue600, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
-        } else {
-            Text(text, fontWeight = FontWeight.SemiBold)
-        }
-    }
+        isLoading = loading,
+    )
 }

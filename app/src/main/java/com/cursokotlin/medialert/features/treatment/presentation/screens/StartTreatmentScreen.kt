@@ -1,6 +1,21 @@
 package com.cursokotlin.medialert.features.treatment.presentation.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
+import com.cursokotlin.medialert.features.auth.presentation.components.GradientButton
+import com.cursokotlin.medialert.features.treatment.presentation.components.IconTile
+import com.cursokotlin.medialert.features.treatment.presentation.components.InfoBanner
+import com.cursokotlin.medialert.features.treatment.presentation.components.InfoTile
+import com.cursokotlin.medialert.features.treatment.presentation.components.PatientCard
+import com.cursokotlin.medialert.features.treatment.presentation.components.SectionLabel
+import com.cursokotlin.medialert.ui.theme.SuccessGreen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -94,56 +109,92 @@ fun StartTreatmentScreen(
             return@PatientSheetScaffold
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            Surface(shape = RoundedCornerShape(18.dp), color = Color.White, border = BorderStroke(1.dp, OutlineGray)) {
-                Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                    Text(state.title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = InkDark)
-                    Text(state.schedule, fontSize = 13.sp, color = InkMuted)
+            PatientCard {
+                Column(Modifier.padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconTile(R.drawable.ic_pill, BlueSoft, Blue600, size = 48.dp, iconSize = 22.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Column {
+                            Text(state.title, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = InkDark)
+                            Text(state.schedule, fontSize = 13.sp, color = Blue600, fontWeight = FontWeight.Medium)
+                        }
+                    }
                     state.instructions?.let {
-                        Spacer(Modifier.height(10.dp))
-                        Text("INDICACIONES DEL MÉDICO", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Blue600)
+                        HorizontalDivider(Modifier.padding(vertical = 12.dp), color = OutlineGray)
+                        SectionLabel("Indicaciones del médico")
                         Text(it, fontSize = 13.sp, color = InkDark)
                     }
                 }
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(18.dp))
             Text("¿Cuándo tomarás la primera dosis?", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = InkDark)
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                ModeOption("Ahora mismo", null, state.mode == StartMode.NOW, Modifier.weight(1f)) { onModeChange(StartMode.NOW) }
-                ModeOption("Elegir hora", state.customLabel, state.mode == StartMode.CUSTOM, Modifier.weight(1f)) { showPicker = true }
+            Spacer(Modifier.height(10.dp))
+            // Selector de dos opciones, como en el Figma
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(OutlineGray.copy(alpha = 0.6f)).padding(4.dp),
+            ) {
+                Segment("Ahora mismo", state.mode == StartMode.NOW, Modifier.weight(1f)) { onModeChange(StartMode.NOW) }
+                Segment("Elegir hora", state.mode == StartMode.CUSTOM, Modifier.weight(1f)) { showPicker = true }
             }
-            Spacer(Modifier.height(16.dp))
-            Text("Vista previa del primer día (${state.totalDoses} tomas en total)", fontSize = 13.sp, color = InkMuted)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(12.dp))
+            // Hora de la primera toma; al tocarla se puede cambiar
+            PatientCard(borderColor = Blue600, borderWidth = 1.5.dp, modifier = Modifier.clickable { showPicker = true }) {
+                Row(Modifier.padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Primera toma", fontSize = 12.sp, color = InkMuted)
+                        Text(
+                            text = if (state.mode == StartMode.CUSTOM) state.customLabel else state.firstDay.firstOrNull().orEmpty(),
+                            fontSize = 28.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = InkDark,
+                        )
+                    }
+                    IconTile(R.drawable.ic_edit, BlueSoft, Blue600, size = 40.dp, iconSize = 18.dp)
+                }
+            }
+            Spacer(Modifier.height(18.dp))
+            SectionLabel("Primer día · ${state.totalDoses} tomas en total")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                state.firstDay.forEach { hour ->
-                    Surface(shape = CircleShape, color = BlueSoft) {
-                        Text(hour, color = Blue600, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+                state.firstDay.forEachIndexed { index, hour ->
+                    val first = index == 0
+                    Surface(shape = CircleShape, color = if (first) Blue600 else BlueSoft) {
+                        Text(
+                            hour,
+                            color = if (first) Color.White else Blue600,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        )
                     }
                 }
             }
-            Spacer(Modifier.height(10.dp))
-            Text(state.endLabel, fontSize = 13.sp, color = InkDark)
-            Spacer(Modifier.height(4.dp))
-            Text("Se necesita internet para activar el tratamiento.", fontSize = 12.sp, color = InkMuted)
+            Spacer(Modifier.height(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(R.drawable.ic_check), null, tint = SuccessGreen, modifier = Modifier.size(15.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(state.endLabel, fontSize = 13.sp, color = SuccessGreen, fontWeight = FontWeight.Medium)
+            }
+            Spacer(Modifier.height(14.dp))
+            InfoBanner(
+                icon = R.drawable.ic_info,
+                text = "Se necesita internet para activar el tratamiento",
+                background = InfoTile,
+                color = Blue600,
+                detail = "Después las alarmas suenan aunque no tengas red.",
+            )
             state.errorMessage?.let {
                 Spacer(Modifier.height(10.dp))
                 Text(it, fontSize = 13.sp, color = ErrorRed)
             }
         }
-        Button(
+        GradientButton(
+            text = if (state.alreadyStarted) "Este tratamiento ya inició" else "Confirmar y activar alarmas",
             onClick = onConfirm,
+            trailingIconRes = R.drawable.ic_bell,
             enabled = !state.isSubmitting && !state.alreadyStarted,
-            modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp).height(52.dp),
-            shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Blue600),
-        ) {
-            if (state.isSubmitting) {
-                CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
-            } else {
-                Text(if (state.alreadyStarted) "Este tratamiento ya inició" else "Confirmar y activar alarmas", fontWeight = FontWeight.SemiBold)
-            }
-        }
+            isLoading = state.isSubmitting,
+            modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
+        )
     }
 
     if (showPicker) {
@@ -164,17 +215,21 @@ fun StartTreatmentScreen(
 }
 
 @Composable
-private fun ModeOption(title: String, detail: String?, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun Segment(title: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         modifier = modifier,
-        shape = RoundedCornerShape(14.dp),
-        color = if (selected) BlueSoft else Color.White,
-        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) Blue600 else OutlineGray),
+        shape = RoundedCornerShape(11.dp),
+        color = if (selected) Color.White else Color.Transparent,
+        shadowElevation = if (selected) 1.dp else 0.dp,
     ) {
-        Column(Modifier.padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (selected) Blue600 else InkDark)
-            detail?.let { Text(it, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = InkDark) }
-        }
+        Text(
+            title,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = if (selected) Blue600 else InkMuted,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(vertical = 10.dp),
+        )
     }
 }
