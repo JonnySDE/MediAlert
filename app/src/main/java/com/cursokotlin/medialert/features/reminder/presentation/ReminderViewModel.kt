@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.cursokotlin.medialert.core.common.AppResult
 import com.cursokotlin.medialert.core.common.toMessage
 import com.cursokotlin.medialert.features.permissions.domain.usecases.GetPermissionsStatusUseCase
+import com.cursokotlin.medialert.features.permissions.domain.usecases.SetFlashlightAlertUseCase
 import com.cursokotlin.medialert.features.treatment.domain.entities.DoseAction
 import com.cursokotlin.medialert.features.treatment.domain.entities.DoseStatus
 import com.cursokotlin.medialert.features.treatment.domain.usecases.AnswerDoseUseCase
@@ -28,6 +29,8 @@ data class ReminderUiState(
     val time: String = "",
     val title: String = "",
     val detail: String = "",
+    /** El interruptor de la linterna solo aparece si el celular tiene flash. */
+    val flashlightAvailable: Boolean = false,
     val flashlightOn: Boolean = false,
     /** "Pospuesta 1 de 3 veces"; null si no se ha pospuesto */
     val postponedLabel: String? = null,
@@ -44,6 +47,7 @@ class ReminderViewModel @Inject constructor(
     private val observeDose: ObserveDoseUseCase,
     private val answerDose: AnswerDoseUseCase,
     private val getPermissionsStatus: GetPermissionsStatusUseCase,
+    private val setFlashlightAlert: SetFlashlightAlertUseCase,
 ) : ViewModel() {
 
     // La actividad recibe el id de la toma en su Intent
@@ -59,8 +63,8 @@ class ReminderViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            val flashlight = getPermissionsStatus().flashlightEnabled
-            _uiState.update { it.copy(flashlightOn = flashlight) }
+            val status = getPermissionsStatus()
+            _uiState.update { it.copy(flashlightAvailable = status.flashlightAvailable, flashlightOn = status.flashlightEnabled) }
         }
         viewModelScope.launch {
             observeDose(doseId).collect { dose ->
@@ -73,7 +77,8 @@ class ReminderViewModel @Inject constructor(
                         loading = false,
                         time = TodayFormatter.clock(dose.scheduledAtMillis, zone),
                         title = "${dose.medication} · ${dose.dose}",
-                        detail = listOfNotNull(dose.dose, dose.instructions).joinToString(" · "),
+                        // El título ya lleva la dosis; aquí solo van las indicaciones del médico
+                        detail = dose.instructions.orEmpty(),
                         postponedLabel = if (dose.postponements > 0) {
                             "Pospuesta ${dose.postponements} de ${dose.maxPostponements} veces"
                         } else {
@@ -85,6 +90,12 @@ class ReminderViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    /** Es la misma opción de Mi perfil; si se apaga, la linterna deja de parpadear en ese momento. */
+    fun onFlashlightToggle(enabled: Boolean) {
+        _uiState.update { it.copy(flashlightOn = enabled) }
+        viewModelScope.launch { setFlashlightAlert(enabled) }
     }
 
     fun onAnswer(action: DoseAction) {

@@ -42,14 +42,22 @@ private class FakeFlashlight(override val isAvailable: Boolean = true) : Flashli
     }
 }
 
-private class FakePermissions(private val flashlightEnabled: Boolean) : PermissionsRepository {
+private class FakePermissions(
+    var flashlightEnabled: Boolean,
+    private val vibrationEnabled: Boolean = true,
+) : PermissionsRepository {
     override fun requiresRuntimeNotificationPermission() = true
     override fun areNotificationsEnabled() = true
     override fun isBatteryUnrestricted() = true
     override suspend fun wasNotificationPermissionRequested() = false
     override suspend fun markNotificationPermissionRequested() = Unit
     override suspend fun isFlashlightEnabled() = flashlightEnabled
-    override suspend fun setFlashlightEnabled(enabled: Boolean): AppResult<Unit> = AppResult.Success(Unit)
+    override suspend fun setFlashlightEnabled(enabled: Boolean): AppResult<Unit> {
+        flashlightEnabled = enabled
+        return AppResult.Success(Unit)
+    }
+    override suspend fun isVibrationEnabled() = vibrationEnabled
+    override suspend fun setVibrationEnabled(enabled: Boolean): AppResult<Unit> = AppResult.Success(Unit)
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -73,6 +81,23 @@ class PlayDoseAlertUseCaseTest {
     }
 
     @Test
+    fun `si se apaga la linterna mientras suena deja de parpadear y sigue vibrando`() = runTest {
+        val flashlight = FakeFlashlight()
+        val permissions = FakePermissions(true)
+        val alert = launch { PlayDoseAlertUseCase(vibration, flashlight, permissions)() }
+
+        advanceTimeBy(1_100)
+        assertEquals(2, flashlight.blinks)
+        permissions.setFlashlightEnabled(false)
+        advanceTimeBy(3_000)
+
+        assertEquals(2, flashlight.blinks)
+        assertFalse(flashlight.on)
+        assertTrue(vibration.vibrating)
+        alert.cancel()
+    }
+
+    @Test
     fun `sin alerta de linterna solo vibra`() = runTest {
         val flashlight = FakeFlashlight()
         val alert = launch { PlayDoseAlertUseCase(vibration, flashlight, FakePermissions(false))() }
@@ -80,6 +105,17 @@ class PlayDoseAlertUseCaseTest {
         advanceTimeBy(2_000)
         assertTrue(vibration.vibrating)
         assertEquals(0, flashlight.blinks)
+        alert.cancel()
+    }
+
+    @Test
+    fun `con la vibracion apagada en Mi perfil solo parpadea`() = runTest {
+        val flashlight = FakeFlashlight()
+        val alert = launch { PlayDoseAlertUseCase(vibration, flashlight, FakePermissions(true, vibrationEnabled = false))() }
+
+        advanceTimeBy(1_100)
+        assertFalse(vibration.vibrating)
+        assertEquals(2, flashlight.blinks)
         alert.cancel()
     }
 
