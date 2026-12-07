@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -44,6 +45,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cursokotlin.medialert.R
+import com.cursokotlin.medialert.core.common.openLanding
 import com.cursokotlin.medialert.features.profile.presentation.viewmodels.PatientProfileUiState
 import com.cursokotlin.medialert.features.profile.presentation.viewmodels.PatientProfileViewModel
 import com.cursokotlin.medialert.features.treatment.presentation.components.DangerBorder
@@ -59,6 +61,7 @@ import com.cursokotlin.medialert.ui.theme.BlueSoft
 import com.cursokotlin.medialert.ui.theme.CyanIcon
 import com.cursokotlin.medialert.ui.theme.CyanTile
 import com.cursokotlin.medialert.ui.theme.ErrorRed
+import com.cursokotlin.medialert.ui.theme.FieldFill
 import com.cursokotlin.medialert.ui.theme.InkDark
 import com.cursokotlin.medialert.ui.theme.InkMuted
 import com.cursokotlin.medialert.ui.theme.Navy
@@ -76,6 +79,7 @@ fun PatientProfileRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
+    val uriHandler = LocalUriHandler.current
 
     LaunchedEffect(state.loggedOut) { if (state.loggedOut) onLoggedOut() }
     LaunchedEffect(state.message) {
@@ -93,6 +97,8 @@ fun PatientProfileRoute(
         onFlashlightToggle = viewModel::onFlashlightToggle,
         onMyDoctors = onMyDoctors,
         onPermissions = onPermissions,
+        // Abre la página informativa del proyecto, igual que en el perfil del médico
+        onAbout = { uriHandler.openLanding() },
         onLogoutClick = viewModel::onLogoutClick,
         onDismissLogout = viewModel::onDismissLogout,
         onConfirmLogout = viewModel::onConfirmLogout,
@@ -108,6 +114,7 @@ fun PatientProfileScreen(
     onFlashlightToggle: (Boolean) -> Unit,
     onMyDoctors: () -> Unit,
     onPermissions: () -> Unit,
+    onAbout: () -> Unit,
     onLogoutClick: () -> Unit,
     onDismissLogout: () -> Unit,
     onConfirmLogout: () -> Unit,
@@ -173,6 +180,8 @@ fun PatientProfileScreen(
                 LinkRow(R.drawable.ic_stethoscope, BlueSoft, Blue600, "Mis médicos", "Vincula o contacta a tu médico", onMyDoctors)
                 HorizontalDivider(color = OutlineGray)
                 LinkRow(R.drawable.ic_shield, CyanTile, CyanIcon, "Permisos del celular", "Notificaciones, alarmas y batería", onPermissions)
+                HorizontalDivider(color = OutlineGray)
+                LinkRow(R.drawable.ic_info, FieldFill, InkMuted, "Acerca de MediAlert", "Conoce el proyecto y al equipo", onAbout)
             }
             Spacer(Modifier.height(24.dp))
 

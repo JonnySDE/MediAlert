@@ -41,6 +41,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -50,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cursokotlin.medialert.R
+import com.cursokotlin.medialert.core.common.openLanding
 import com.cursokotlin.medialert.features.doctor.presentation.viewmodels.DoctorProfileUiState
 import com.cursokotlin.medialert.features.doctor.presentation.viewmodels.DoctorProfileViewModel
 import com.cursokotlin.medialert.ui.theme.Blue600
@@ -74,6 +76,7 @@ fun DoctorProfileRoute(
     viewModel: DoctorProfileViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val uriHandler = LocalUriHandler.current
 
     LaunchedEffect(uiState.loggedOut, uiState.sessionExpired) {
         if (uiState.loggedOut || uiState.sessionExpired) onLoggedOut()
@@ -84,8 +87,8 @@ fun DoctorProfileRoute(
         onRetry = viewModel::refresh,
         onToggleNotifyAlerts = viewModel::toggleNotifyAlerts,
         onToggleNotifyNewPatients = viewModel::toggleNotifyNewPatients,
-        onOpenAbout = viewModel::openAboutDialog,
-        onDismissAbout = viewModel::dismissAboutDialog,
+        // "Acerca de MediAlert" abre la página informativa del proyecto
+        onOpenAbout = { uriHandler.openLanding() },
         onRequestLogout = viewModel::requestLogout,
         onDismissLogout = viewModel::dismissLogoutDialog,
         onConfirmLogout = viewModel::confirmLogout,
@@ -101,32 +104,12 @@ fun DoctorProfileScreen(
     onToggleNotifyAlerts: (Boolean) -> Unit,
     onToggleNotifyNewPatients: (Boolean) -> Unit,
     onOpenAbout: () -> Unit,
-    onDismissAbout: () -> Unit,
     onRequestLogout: () -> Unit,
     onDismissLogout: () -> Unit,
     onConfirmLogout: () -> Unit,
     onNavigatePatients: () -> Unit,
     onNavigateAlerts: () -> Unit,
 ) {
-    if (uiState.showAboutDialog) {
-        AlertDialog(
-            onDismissRequest = onDismissAbout,
-            title = { Text("Acerca de MediAlert", fontWeight = FontWeight.Bold) },
-            text = {
-                Text(
-                    text = "MediAlert 1.0 · Próximamente podrás conocer al equipo de desarrollo en nuestra página oficial.",
-                    fontSize = 13.sp,
-                    color = InkMuted,
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = onDismissAbout) {
-                    Text("Entendido", color = Blue600, fontWeight = FontWeight.Bold)
-                }
-            },
-        )
-    }
-
     if (uiState.showLogoutDialog) {
         AlertDialog(
             onDismissRequest = onDismissLogout,

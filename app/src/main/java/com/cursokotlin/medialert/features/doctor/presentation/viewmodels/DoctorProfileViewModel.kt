@@ -83,14 +83,6 @@ class DoctorProfileViewModel @Inject constructor(
         }
     }
 
-    fun openAboutDialog() {
-        _uiState.update { it.copy(showAboutDialog = true) }
-    }
-
-    fun dismissAboutDialog() {
-        _uiState.update { it.copy(showAboutDialog = false) }
-    }
-
     fun requestLogout() {
         _uiState.update { it.copy(showLogoutDialog = true) }
     }

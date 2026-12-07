@@ -7,7 +7,6 @@ data class DoctorProfileUiState(
     val unreadAlerts: Int = 0,
     val isLoading: Boolean = true,
     val isLoggingOut: Boolean = false,
-    val showAboutDialog: Boolean = false,
     val showLogoutDialog: Boolean = false,
     val errorMessage: String? = null,
     val loggedOut: Boolean = false,
